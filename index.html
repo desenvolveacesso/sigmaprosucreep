@@ -1,0 +1,2327 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sucreepe - Gestão Completa</title>
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root { 
+            --primary-color: #2d3748;      /* Cinza Chumbo para texto */
+            --secondary-color: #e83e8c;    /* Rosa da Logo */
+            --background-color: #f4f7f9;   /* Fundo cinza azulado muito claro */
+            --sidebar-bg: #1e7bb6;         /* Azul da Logo */
+            --text-color: #4a5568;         
+            --light-text-color: #ffffff;   
+            --border-color: #e2e8f0;       
+            --shadow-color: rgba(45, 55, 72, 0.1);
+            --danger-color: #e53e3e; 
+            --success-color: #38a169; 
+            --warning-color: #dd6b20; 
+            --info-color: #3182ce; 
+            --accent-color: #f1c40f;
+            --compromisso-color: #805ad5;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+        body { 
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--background-color); 
+            color: var(--text-color); 
+            line-height: 1.6; 
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        .container { display: flex; min-height: 100vh; }
+        .sidebar { width: 250px; background-color: var(--sidebar-bg); color: var(--light-text-color); display: flex; flex-direction: column; flex-shrink: 0; transition: transform 0.3s ease-in-out; position: fixed; height: 100%; z-index: 1000; }
+        .sidebar-header { padding: 25px 20px; text-align: center; }
+        #logo-svg {
+            width: 100%;
+            height: auto;
+            max-width: 180px;
+        }
+        .main-nav { flex-grow: 1; margin-top: 20px; overflow-y: auto; padding: 0 15px; }
+        .nav-link { 
+            display: flex; 
+            align-items: center; 
+            padding: 14px 20px; 
+            margin-bottom: 8px;
+            color: var(--light-text-color); 
+            text-decoration: none; 
+            font-weight: 500; 
+            transition: all 0.3s ease;
+            border-radius: 8px;
+        }
+        .nav-link svg {
+            width: 22px;
+            height: 22px;
+            margin-right: 16px;
+            stroke-width: 2;
+            transition: all 0.3s ease;
+        }
+        .nav-link:hover { 
+            background-color: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            transform: translateX(5px);
+        }
+        .nav-link.active { 
+            background-color: var(--secondary-color); 
+            color: #fff;
+            font-weight: 700;
+        }
+        .nav-link.active svg {
+            transform: scale(1.1);
+        }
+        .main-content { flex-grow: 1; padding: 32px; overflow-y: auto; margin-left: 250px; }
+        .mobile-header { display: none; }
+        .content-panel { display: none; animation: fadeIn 0.5s ease-in-out; }
+        .content-panel.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .panel-header { 
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px; 
+            padding-bottom: 16px; 
+            border-bottom: 1px solid var(--border-color); 
+            gap: 16px;
+        }
+        .panel-header h2 { font-size: 2rem; font-weight: 700; color: var(--primary-color); margin: 0; }
+        .panel-section { background-color: #fff; padding: 28px; border-radius: 12px; box-shadow: 0 4px 15px var(--shadow-color); margin-bottom: 32px; }
+        .panel-section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid var(--border-color); }
+        .panel-section-header h3 { margin: 0; font-size: 1.3rem; color: var(--primary-color); border: none; padding: 0; }
+        .panel-section-row { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+        .data-table { width: 100%; border-collapse: collapse; }
+        .data-table th, .data-table td { padding: 14px 16px; text-align: left; border-bottom: 1px solid var(--border-color); }
+        .data-table thead { background-color: #f8f9fa; }
+        .data-table th { font-weight: 700; color: var(--primary-color); font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.5px; }
+        .data-table tbody tr:hover { background-color: #f8faff; }
+        .data-table .actions-cell { display: flex; gap: 6px; align-items: center; }
+        .btn { padding: 10px 22px; border: none; border-radius: 8px; cursor: pointer; font-weight: 500; transition: all 0.3s ease; text-align: center; box-shadow: 0 2px 5px rgba(0,0,0,0.1); font-size: 0.95rem; }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 4px 10px rgba(0,0,0,0.15); }
+        .btn-primary { background-color: var(--secondary-color); color: #fff; }
+        .btn-primary:hover { background-color: #d63384; }
+        .btn-danger { background-color: var(--danger-color); color: white; }
+        .btn-danger:hover { background-color: #c53030; }
+        .btn-sm { padding: 6px 12px; font-size: 0.85rem; }
+        .btn-success { background-color: var(--success-color); color: white; }
+        .btn-success:hover { background-color: #2f855a; }
+        .btn-warning { background-color: var(--warning-color); color: white; }
+        .btn-warning:hover { background-color: #b85a1c; }
+        .btn-info { background-color: var(--info-color); color: white; }
+        .btn-info:hover { background-color: #2b6cb0; }
+        .form-group { display: flex; flex-direction: column; margin-bottom: 16px; }
+        .form-group label { margin-bottom: 6px; font-size: 0.9rem; color: #555; font-weight: 500; }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 12px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 1rem; font-family: inherit; transition: all 0.3s ease; }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--secondary-color); box-shadow: 0 0 0 3px rgba(232, 62, 140, 0.2); outline: none; }
+        .form-actions { margin-top: 24px; display: flex; gap: 16px; flex-wrap: wrap; justify-content: flex-end; }
+        
+        .botoes-relatorios { display: flex; flex-wrap: wrap; gap: 12px; }
+        .modal-chooser-botoes { display: flex; flex-direction: column; gap: 16px; }
+        .modal-chooser-botoes .btn { width: 100%; text-align: left; padding: 15px; font-size: 1rem; }
+
+        /* KPI & Alertas */
+        .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 32px; margin-bottom: 32px; }
+        .kpi-card { background-color: #fff; padding: 24px; border-radius: 12px; box-shadow: 0 4px 15px var(--shadow-color); transition: all 0.3s ease; }
+        .kpi-card:hover { transform: translateY(-5px); box-shadow: 0 8px 25px var(--shadow-color); }
+        .kpi-title { font-size: 1rem; color: #555; margin-bottom: 8px; font-weight: 500; }
+        .kpi-value { font-size: 2rem; font-weight: 700; color: var(--primary-color); }
+        .kpi-value.positivo { color: var(--success-color); }
+        .kpi-value.negativo { color: var(--danger-color); }
+        .chart-container { position: relative; min-height: 400px; width: 100%; }
+        #alertas-container { display: flex; flex-direction: column; gap: 16px; }
+        .alerta { padding: 16px; border-radius: 8px; border-left: 5px solid; }
+        .alerta h4 { margin: 0 0 8px 0; }
+        .alerta ul { margin: 0; padding-left: 20px; }
+        .alerta-estoque { border-color: var(--warning-color); background-color: #fffaf0; }
+        .alerta-financeiro { border-color: var(--danger-color); background-color: #fff5f5; }
+        .alerta-eventos { border-color: var(--info-color); background-color: #ebf8ff; }
+        .alerta-compromisso { border-color: var(--compromisso-color); background-color: #f6f3ff; }
+        .alerta-nenhum { border-color: #ccc; background-color: #fafafa; }
+        
+        /* Status & Agenda */
+        .status { padding: 5px 12px; border-radius: 16px; font-size: 0.8rem; font-weight: 700; color: #fff; text-align: center; display: inline-block; }
+        .status-pendente, .status-orcamento, .status-aberto, .status-baixo, .status-naoprocessado { background-color: var(--warning-color); }
+        .status-emproducao, .status-confirmado { background-color: var(--info-color); }
+        .status-finalizada, .status-realizado, .status-liquidado, .status-ok, .status-processado { background-color: var(--success-color); }
+        .status-cancelado { background-color: var(--danger-color); }
+        .calendar-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 10px; }
+        .calendar-header h3 { margin: 0 16px; text-align: center; font-size: 1.5rem; }
+        .calendar-weekdays, .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+        .calendar-weekdays div { font-weight: bold; text-align: center; padding: 10px 0; color: var(--primary-color); }
+        .calendar-grid .day { border: 1px solid var(--border-color); border-radius: 8px; min-height: 120px; padding: 8px; font-weight: 500; cursor: pointer; transition: all 0.3s ease; background-color: white; position: relative; }
+        .calendar-grid .day:hover { background-color: #f8faff; transform: translateY(-3px); box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        .calendar-grid .day.other-month { color: #ccc; background-color: #fafafa; cursor: default; }
+        .day-number { font-size: 1rem; }
+        .day-dots { position: absolute; bottom: 8px; left: 8px; display: flex; gap: 4px; }
+        .day-dot { width: 8px; height: 8px; border-radius: 50%; }
+        .dot-event { background-color: var(--info-color); }
+        .dot-finance { background-color: var(--danger-color); }
+        .dot-compromisso { background-color: var(--compromisso-color); }
+
+        /* Modal Genérico */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.6); z-index: 2000; display: none; justify-content: center; align-items: center; backdrop-filter: blur(5px); }
+        .modal-overlay.show { display: flex; animation: fadeInModal 0.3s; }
+        .modal-content { background-color: white; padding: 0; border-radius: 12px; width: 90%; max-width: 800px; max-height: 90vh; display: flex; flex-direction: column; box-shadow: 0 10px 30px rgba(0,0,0,0.2); animation: slideInModal 0.4s ease-out; }
+        .modal-header { padding: 20px 32px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; }
+        .modal-header h3 { margin: 0; font-size: 1.5rem; color: var(--primary-color); }
+        .modal-close { background: none; border: none; font-size: 2.5rem; cursor: pointer; color: #aaa; transition: color 0.3s; line-height: 1; }
+        .modal-close:hover { color: #333; }
+        .modal-body { padding: 24px 32px; overflow-y: auto; flex-grow: 1; }
+        @keyframes fadeInModal { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideInModal { from { opacity: 0; transform: translateY(-30px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Extrato Modal */
+        .extrato-header { text-align: center; margin-bottom: 24px; }
+        .extrato-saldo { font-size: 1.8rem; font-weight: bold; }
+        .extrato-previsao { font-size: 1.2rem; color: var(--info-color); }
+        .extrato-section { margin-top: 20px; }
+        .extrato-section h4 { border-bottom: 1px solid var(--border-color); padding-bottom: 8px; margin-bottom: 12px; }
+        .extrato-table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+        .extrato-table td { padding: 8px; border-bottom: 1px solid #f0f0f0; }
+        .extrato-valor-entrada { color: var(--success-color); text-align: right; }
+        .extrato-valor-saida { color: var(--danger-color); text-align: right; }
+        .extrato-nenhum-item { color: #888; text-align: center; padding: 20px; }
+
+        /* Grids de Formulários no Modal */
+        .form-grid-insumo, .form-grid-entrada-mercado { display: grid; gap: 16px; }
+        .form-grid-insumo { grid-template-columns: 2fr 1fr 1fr 1fr 1fr; }
+        .form-grid-entrada-mercado { grid-template-columns: 2fr 1fr 1fr 1fr; }
+        .form-grid-produtos { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 16px; }
+        .ficha-tecnica-builder { background-color: #f8f9fa; padding: 20px; border-radius: 8px; border: 1px solid var(--border-color); margin-top: 16px; }
+        .form-grid-ficha { display: grid; grid-template-columns: 3fr 1fr auto; gap: 16px; align-items: center; }
+        #lista-insumos-ficha, #lista-vendas-batch { list-style-type: none; padding: 0; margin-top: 16px; }
+        #lista-insumos-ficha li, #lista-vendas-batch li { display: flex; justify-content: space-between; align-items: center; padding: 10px; border-bottom: 1px solid var(--border-color); }
+        .form-grid-op, .form-grid-cc, .form-grid-venda-batch, .form-grid-transfer { display: grid; gap: 16px; align-items: flex-end; }
+        .form-grid-op { grid-template-columns: 2fr 1fr; }
+        .form-grid-cc { grid-template-columns: 1fr; }
+        .form-grid-venda-batch { grid-template-columns: 3fr 1fr auto; }
+        .form-grid-transfer { grid-template-columns: 2fr 1fr 2fr; }
+        .form-grid-evento-cliente, .form-grid-evento-dados, .form-grid-evento-obs, .form-grid-usuario, .form-grid-financeiro-modal, .form-grid-empresa { display: grid; gap: 16px; }
+        .form-grid-evento-cliente { grid-template-columns: 2fr 1fr 1fr; }
+        .form-grid-evento-dados { grid-template-columns: 2fr 1.5fr 1fr 1fr; }
+        .form-grid-evento-obs { grid-template-columns: 1fr 3fr; }
+        .form-grid-financeiro-modal { grid-template-columns: 1fr; }
+        .form-grid-usuario { grid-template-columns: 2fr 1fr 1fr 1fr; }
+        .form-grid-empresa { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+        #logo-preview-container { text-align: center; }
+        #logo-preview { max-width: 120px; max-height: 120px; border-radius: 8px; border: 2px dashed var(--border-color); padding: 8px; margin-top: 10px; object-fit: contain; }
+        
+        /* Mobile */
+        @media (max-width: 768px) {
+            .container { flex-direction: column; }
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.open { transform: translateX(0); }
+            .main-content { margin-left: 0; width: 100%; padding: 16px; padding-top: 70px; }
+            .mobile-header { display: flex; align-items: center; padding: 0 16px; background-color: var(--sidebar-bg); color: white; height: 60px; position: fixed; top: 0; left: 0; width: 100%; z-index: 999; }
+            .menu-toggle { background: none; border: none; color: white; font-size: 24px; cursor: pointer; }
+            .mobile-title { margin-left: 16px; font-size: 1.2rem; font-weight: 500; }
+            .panel-header { flex-direction: column; align-items: flex-start; }
+            .panel-section-row, .kpi-grid, .form-grid-insumo, .form-grid-produtos, .form-grid-ficha, .form-grid-op, .form-grid-cc, .form-grid-transfer, .form-grid-venda-batch, .form-grid-evento-cliente, .form-grid-evento-dados, .form-grid-evento-obs, .form-grid-usuario, .form-grid-empresa, .form-grid-entrada-mercado { grid-template-columns: 1fr; }
+            .data-table thead { display: none; }
+            .data-table tr { display: block; border: 1px solid var(--border-color); border-radius: 8px; margin-bottom: 1rem; padding: 1rem; }
+            .data-table td { display: block; text-align: right !important; padding: 8px 0; border-bottom: 1px dotted var(--border-color); position: relative; min-height: 24px; }
+            .data-table td:last-child { border-bottom: none; }
+            .data-table td::before { content: attr(data-label); position: absolute; left: 0; font-weight: bold; text-align: left; white-space: nowrap; color: var(--primary-color); }
+            .calendar-grid { gap: 1px; }
+            .calendar-grid .day { min-height: 60px; padding: 4px; }
+            .day-number { font-size: 0.8rem; }
+        }
+    </style>
+</head>
+<body>
+    <svg width="0" height="0" style="position:absolute">
+        <defs>
+            <symbol id="icon-dashboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></symbol>
+            <symbol id="icon-analise" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V10"></path><path d="M18 20V4"></path><path d="M6 20V16"></path></symbol>
+            <symbol id="icon-agenda" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></symbol>
+            <symbol id="icon-producao" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></symbol>
+            <symbol id="icon-custo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></symbol>
+            <symbol id="icon-vendas" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path></symbol>
+            <symbol id="icon-eventos" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></symbol>
+            <symbol id="icon-financeiro" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></symbol>
+            <symbol id="icon-admin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></symbol>
+            <symbol id="icon-relatorios" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></symbol>
+            <symbol id="icon-documentos" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><polyline points="13 2 13 9 20 9"></polyline></symbol>
+        </defs>
+    </svg>
+
+    <div class="container" id="app-container">
+        <aside class="sidebar" id="sidebar">
+            <header class="sidebar-header">
+                <svg id="logo-svg" viewBox="0 0 200 70">
+                    <defs>
+                        <filter id="dropshadow" height="130%">
+                            <feGaussianBlur in="SourceAlpha" stdDeviation="1"/>
+                            <feOffset dx="1" dy="1" result="offsetblur"/>
+                            <feComponentTransfer>
+                                <feFuncA type="linear" slope="0.3"/>
+                            </feComponentTransfer>
+                            <feMerge> 
+                                <feMergeNode/>
+                                <feMergeNode in="SourceGraphic"/> 
+                            </feMerge>
+                        </filter>
+                    </defs>
+                    <text y="50" font-family="Pacifico, cursive" font-size="45" fill="#e83e8c" stroke="#ffffff" stroke-width="3" paint-order="stroke" style="filter: url(#dropshadow);">Sucreepe</text>
+                </svg>
+            </header>
+            <nav class="main-nav">
+                <a href="#" class="nav-link active" data-target="dashboard"><svg><use xlink:href="#icon-dashboard"></use></svg><span>Dashboard</span></a>
+                <a href="#" class="nav-link" data-target="analise"><svg><use xlink:href="#icon-analise"></use></svg><span>Análise Gerencial</span></a>
+                <a href="#" class="nav-link" data-target="agenda"><svg><use xlink:href="#icon-agenda"></use></svg><span>Agenda</span></a>
+                <a href="#" class="nav-link" data-target="producao"><svg><use xlink:href="#icon-producao"></use></svg><span>Produção</span></a>
+                <a href="#" class="nav-link" data-target="vendas"><svg><use xlink:href="#icon-vendas"></use></svg><span>Vendas</span></a>
+                <a href="#" class="nav-link" data-target="centros-custo"><svg><use xlink:href="#icon-custo"></use></svg><span>Centros de Custo</span></a>
+                <a href="#" class="nav-link" data-target="eventos"><svg><use xlink:href="#icon-eventos"></use></svg><span>Eventos</span></a>
+                <a href="#" class="nav-link" data-target="financeiro"><svg><use xlink:href="#icon-financeiro"></use></svg><span>Financeiro</span></a>
+                <a href="#" class="nav-link" data-target="admin"><svg><use xlink:href="#icon-admin"></use></svg><span>Administração</span></a>
+                <a href="#" class="nav-link" data-target="relatorios"><svg><use xlink:href="#icon-relatorios"></use></svg><span>Relatórios</span></a>
+                <a href="#" class="nav-link" data-target="documentos"><svg><use xlink:href="#icon-documentos"></use></svg><span>Documentos</span></a>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <header class="mobile-header">
+                <button id="menu-toggle" class="menu-toggle" aria-label="Abrir menu">&#9776;</button>
+                <span class="mobile-title">Sucreepe</span>
+            </header>
+            
+            <section id="dashboard" class="content-panel active">
+                <div class="panel-header"><h2>Dashboard Principal</h2></div>
+                <div class="kpi-grid">
+                    <div class="kpi-card"><h3 class="kpi-title">A Receber (Mês Atual em Aberto)</h3><p id="kpi-receber" class="kpi-value">R$ 0,00</p></div>
+                    <div class="kpi-card"><h3 class="kpi-title">A Pagar (Mês Atual em Aberto)</h3><p id="kpi-pagar" class="kpi-value kpi-pagar">R$ 0,00</p></div>
+                    <div class="kpi-card"><h3 class="kpi-title">Saldo Total em Contas</h3><p id="kpi-saldo" class="kpi-value">R$ 0,00</p></div>
+                </div>
+                <div class="panel-section-row">
+                    <div class="panel-section chart-container"><canvas id="chart-receitas-despesas"></canvas></div>
+                    <div class="panel-section chart-container"><canvas id="chart-produtos-valor"></canvas></div>
+                </div>
+                <div class="panel-section"><div class="panel-section-header"><h3>Alertas Importantes</h3></div><div id="alertas-container"><div class="alerta alerta-nenhum"><h4>Nenhum alerta no momento.</h4></div></div></div>
+            </section>
+            
+            <section id="analise" class="content-panel">
+                <div class="panel-header"><h2>Análise Gerencial</h2></div>
+                <div class="panel-section">
+                    <div class="panel-section-header"><h3>Filtros de Análise</h3></div>
+                    <div class="form-grid-analise" style="align-items: flex-end; grid-template-columns: 1fr 1fr 1fr auto;">
+                        <div class="form-group"><label for="analise-inicio">Data Início</label><input type="date" id="analise-inicio"></div>
+                        <div class="form-group"><label for="analise-fim">Data Fim</label><input type="date" id="analise-fim"></div>
+                        <div class="form-group"><label for="analise-cc-select">Centro de Custo</label><select id="analise-cc-select"><option value="geral">Geral</option></select></div>
+                        <button id="btn-aplicar-filtros-analise" class="btn btn-primary">Aplicar Filtros</button>
+                    </div>
+                </div>
+                <div class="panel-section-row">
+                     <div class="panel-section chart-container"><canvas id="chart-vendas-cc"></canvas></div>
+                     <div class="panel-section">
+                        <div class="panel-section-header"><h3>Demonstrativo de Resultado (DRE)</h3></div>
+                        <p>Análise de receitas e custos para o período e C. Custo selecionado.</p>
+                        <table class="data-table"><tbody id="analise-dre-body"></tbody></table>
+                     </div>
+                </div>
+            </section>
+
+            <section id="agenda" class="content-panel">
+                <div class="panel-header"><h2>Agenda de Compromissos</h2><button class="btn btn-primary" data-action="novo-compromisso-dia" data-date="">Novo Compromisso</button></div>
+                <div class="panel-section">
+                    <div class="calendar-header"><button id="prev-month-btn" class="btn">&lt; Anterior</button><h3 id="calendar-month-year"></h3><button id="next-month-btn" class="btn">Próximo &gt;</button></div>
+                    <div class="calendar-weekdays"><div>Dom</div><div>Seg</div><div>Ter</div><div>Qua</div><div>Qui</div><div>Sex</div><div>Sáb</div></div>
+                    <div id="calendar-grid" class="calendar-grid"></div>
+                </div>
+            </section>
+            
+            <section id="producao" class="content-panel">
+                <div class="panel-header"><h2>Produção e Estoque</h2></div>
+                <div class="panel-section"><div class="panel-section-header"><h3>Fila de Produção</h3><button class="btn btn-primary" data-modal-trigger="op-form">Gerar OP</button></div><table class="data-table"><thead><tr><th>OP ID</th><th>Produto</th><th>Qtd.</th><th>Emissão</th><th>Status</th><th>Ações</th></tr></thead><tbody id="ops-table-body"></tbody></table></div>
+                <div class="panel-section"><div class="panel-section-header"><h3>Entradas de Mercado</h3><button class="btn btn-primary" data-modal-trigger="entrada-mercado-form">Nova Entrada</button></div><table class="data-table"><thead><tr><th>Insumo</th><th>Data</th><th>Qtd. Bruta</th><th>Qtd. Líquida</th><th>Perda</th><th>Status</th><th>Ações</th></tr></thead><tbody id="entradas-mercado-table-body"></tbody></table></div>
+                <div class="panel-section"><div class="panel-section-header"><h3>Estoque de Produtos Acabados (Central)</h3><button class="btn btn-primary" data-modal-trigger="produto-form">Novo Produto</button></div><table class="data-table"><thead><tr><th>Produto</th><th>Preço Venda</th><th>Custo Receita</th><th>Custo Final (c/ Desp.)</th><th>Estoque Central</th><th>Ações</th></tr></thead><tbody id="produtos-table-body"></tbody></table></div>
+                <div class="panel-section"><div class="panel-section-header"><h3>Estoque de Insumos</h3><button class="btn btn-primary" data-modal-trigger="insumo-form">Novo Insumo</button></div><table class="data-table"><thead><tr><th>ID</th><th>Insumo</th><th>Estoque</th><th>Mínimo</th><th>Status</th><th>Ações</th></tr></thead><tbody id="insumos-table-body"></tbody></table></div>
+            </section>
+            
+            <section id="vendas" class="content-panel">
+                <div class="panel-header">
+                    <h2>Relatório de Vendas</h2>
+                    <button class="btn btn-info" id="btn-imprimir-vendas">Imprimir Relatório</button>
+                </div>
+                <div class="panel-section">
+                    <div class="panel-section-header"><h3>Filtros</h3></div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr auto; gap: 16px; align-items: flex-end;">
+                        <div class="form-group"><label for="vendas-filtro-inicio">Data Início</label><input type="date" id="vendas-filtro-inicio"></div>
+                        <div class="form-group"><label for="vendas-filtro-fim">Data Fim</label><input type="date" id="vendas-filtro-fim"></div>
+                        <button id="btn-aplicar-filtro-vendas" class="btn btn-primary">Aplicar Filtros</button>
+                    </div>
+                </div>
+                <div class="panel-section" id="vendas-report-container">
+                    <p>Selecione um período e clique em "Aplicar Filtros" para ver as vendas.</p>
+                </div>
+            </section>
+            
+            <section id="centros-custo" class="content-panel">
+                <div class="panel-header"><h2>Gestão de Centros de Custo</h2></div>
+                <div class="panel-section"><div class="panel-section-header"><h3>Transferir do Estoque Central</h3><button class="btn btn-primary" data-modal-trigger="transferencia-form">Nova Transferência</button></div></div>
+                <div class="panel-section">
+                    <div class="panel-section-header"><h3>Lançar Vendas em Lote</h3></div>
+                    <div class="form-group"><label for="venda-cc-select">1. Selecione o Centro de Custo</label><select id="venda-cc-select"></select></div>
+                    <div id="venda-batch-area" style="display: none;">
+                        <div class="form-group"><label for="venda-batch-conta-select">2. Selecione a Conta de Destino</label><select id="venda-batch-conta-select" required></select></div>
+                        <hr style="margin: 20px 0;">
+                        <label>3. Adicione os produtos vendidos</label>
+                        <div id="form-venda-batch" class="form-grid-venda-batch">
+                            <div class="form-group"><select id="venda-produto-select"></select></div>
+                            <div class="form-group"><input type="number" id="venda-quantidade" step="0.01" min="0.01" placeholder="Quantidade"></div>
+                            <button type="button" id="btn-add-venda-batch" class="btn">Adicionar Item</button>
+                        </div>
+                        <h4 style="margin-top: 24px;">Vendas a Registrar:</h4>
+                        <ul id="lista-vendas-batch"><li id="nenhuma-venda-item">Nenhum item adicionado.</li></ul>
+                        <div class="form-actions"><button type="button" id="btn-registrar-vendas" class="btn btn-success" style="width:100%;">Registrar Todas as Vendas</button></div>
+                    </div>
+                </div>
+                <div class="panel-section"><div class="panel-section-header"><h3>Centros de Custo Cadastrados</h3><button class="btn btn-primary" data-modal-trigger="cc-form">Novo C. Custo</button></div><table class="data-table"><thead><tr><th>ID</th><th>Nome</th><th>Ações</th></tr></thead><tbody id="ccs-table-body"></tbody></table></div>
+            </section>
+            
+            <section id="eventos" class="content-panel">
+                <div class="panel-header"><h2>Gestão de Eventos</h2><button class="btn btn-primary" data-modal-trigger="evento-form" data-form-title="Cadastrar Novo Evento">Novo Evento</button></div>
+                <div class="panel-section"><div class="panel-section-header"><h3>Agenda de Eventos</h3></div><table class="data-table"><thead><tr><th>Data</th><th>Evento</th><th>Cliente</th><th>Status</th><th>Ações</th></tr></thead><tbody id="eventos-table-body"></tbody></table></div>
+            </section>
+            
+            <section id="financeiro" class="content-panel">
+                <div class="panel-header"><h2>Financeiro Completo</h2><button class="btn btn-primary" data-modal-trigger="lancamento-form">Novo Lançamento</button></div>
+                <div class="panel-section-row"><div class="panel-section chart-container"><canvas id="chart-financeiro-status"></canvas></div><div class="panel-section chart-container"><canvas id="chart-financeiro-categorias"></canvas></div></div>
+                <div class="panel-section-row"><div class="panel-section"><div class="panel-section-header"><h3>Contas a Pagar</h3></div><table class="data-table"><thead><tr><th>Vencimento</th><th>Descrição</th><th>Valor</th><th>Status</th><th>Ações</th></tr></thead><tbody id="contas-pagar-table-body"></tbody></table></div><div class="panel-section"><div class="panel-section-header"><h3>Contas a Receber</h3></div><table class="data-table"><thead><tr><th>Vencimento</th><th>Descrição</th><th>Valor</th><th>Status</th><th>Ações</th></tr></thead><tbody id="contas-receber-table-body"></tbody></table></div></div>
+                <div class="panel-section"><div class="panel-section-header"><h3>Contas Bancárias</h3><button class="btn btn-primary" data-modal-trigger="conta-form">Adicionar Conta</button></div><table class="data-table" style="margin-top: 20px;"><thead><tr><th>Conta</th><th>Saldo Inicial</th><th>Saldo Atual</th><th>Ações</th></tr></thead><tbody id="contas-table-body"></tbody></table></div>
+            </section>
+            
+            <section id="admin" class="content-panel">
+                <div class="panel-header"><h2>Administração do Sistema</h2></div>
+                 <div class="panel-section"><div class="panel-section-header"><h3>Cadastro da Empresa</h3><button class="btn btn-primary" data-modal-trigger="empresa-form">Editar Informações</button></div><p>As informações da empresa e a logomarca serão usadas na geração de documentos e relatórios.</p></div>
+                 <div class="panel-section"><div class="panel-section-header"><h3>Lista de Usuários</h3><button class="btn btn-primary" data-modal-trigger="usuario-form">Novo Usuário</button></div><table class="data-table"><thead><tr><th>ID</th><th>Nome</th><th>Login</th><th>Perfil</th><th>Ações</th></tr></thead><tbody id="usuarios-table-body"></tbody></table></div>
+                 <div class="panel-section"><div class="panel-section-header"><h3>Operações de Dados</h3></div><div class="form-grid-backup" style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;"><div class="form-group"><label>Exportar Backup</label><p>Clique para baixar um arquivo com todos os dados do sistema.</p><button id="btn-export-data" class="btn btn-success">Exportar Backup (.json)</button></div><div class="form-group"><label for="import-file-input">Importar Backup</label><p>Selecione um backup (.json) para restaurar os dados.</p><input type="file" id="import-file-input" accept=".json" style="display: none;"><button id="btn-import-data" class="btn">Importar Backup</button></div></div><hr style="margin: 24px 0;"/><p>Use estes botões para operações de dados em massa.</p><div class="form-actions"><button id="btn-seed-data" class="btn">Carregar Dados de Demonstração</button><button id="btn-clear-data" class="btn btn-danger">Limpar TODOS os Dados</button></div></div>
+            </section>
+            
+            <section id="relatorios" class="content-panel">
+                 <div class="panel-header"><h2>Central de Relatórios</h2></div>
+                 <div class="panel-section">
+                    <div class="panel-section-header"><h3>Filtros</h3></div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 16px;">
+                        <div class="form-group"><label for="relatorio-inicio">Data Início</label><input type="date" id="relatorio-inicio"></div>
+                        <div class="form-group"><label for="relatorio-fim">Data Fim</label><input type="date" id="relatorio-fim"></div>
+                        <div class="form-group"><label for="relatorio-cc-select">Centro de Custo</label><select id="relatorio-cc-select"><option value="geral">Todos</option></select></div>
+                        <div class="form-group"><label for="relatorio-conta-select">Conta</label><select id="relatorio-conta-select"></select></div>
+                    </div>
+                </div>
+                <div class="panel-section">
+                    <div class="panel-section-header"><h3>Relatórios Disponíveis</h3></div>
+                    <div class="botoes-relatorios">
+                        <button class="btn btn-success" data-report="analiseLucratividade">Análise de Lucratividade</button>
+                        <button class="btn" data-report="extratoConta">Extrato por Conta</button>
+                        <button class="btn" data-report="resumoFinanceiro">Resumo Financeiro</button>
+                        <button class="btn" data-report="fluxoCaixa">Fluxo de Caixa</button>
+                        <button class="btn" data-report="eventosPeriodo">Eventos por Período</button>
+                        <button class="btn" data-report="vendasCC">Vendas por C. Custo</button>
+                        <button class="btn" data-report="estoqueProdutos">Estoque de Produtos</button>
+                        <button class="btn" data-report="estoqueInsumos">Estoque de Insumos</button>
+                        <button class="btn btn-info" data-report="perdasProcessamento">Relatório de Perdas</button>
+                    </div>
+                </div>
+            </section>
+
+            <section id="documentos" class="content-panel">
+                <div class="panel-header"><h2>Documentos</h2></div>
+                <div class="panel-section">
+                    <div class="panel-section-header"><h3>Gerador de Documentos</h3></div>
+                    <p>Inicie o processo para gerar um novo documento para sua empresa.</p>
+                    <div class="form-actions" style="justify-content: flex-start;">
+                        <button id="btn-iniciar-gerador" class="btn btn-primary">Gerar Novo Documento</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div id="main-modal" class="modal-overlay">
+        <div class="modal-content">
+            <header class="modal-header">
+                <h3 id="modal-title"></h3>
+                <button id="modal-close-btn" class="modal-close">&times;</button>
+            </header>
+            <div id="modal-body" class="modal-body"></div>
+        </div>
+    </div>
+    
+    <div id="form-templates" style="display:none;">
+        <div id="doc-chooser-form">
+            <div class="modal-chooser-botoes">
+                <button class="btn btn-primary" data-modal-trigger="doc-contrato-form">Gerar Contrato</button>
+                <button class="btn btn-primary" data-modal-trigger="doc-orcamento-form">Gerar Orçamento</button>
+                <button class="btn btn-primary" data-modal-trigger="doc-recibo-form">Gerar Recibo Avulso</button>
+            </div>
+        </div>
+        <form id="insumo-form">
+            <div class="form-grid-insumo"><div class="form-group"><label>Nome do Insumo</label><input type="text" name="nome" required></div><div class="form-group"><label>Unidade</label><input type="text" name="unidade_medida" placeholder="Kg, Un, Lt" required></div><div class="form-group"><label>Estoque Atual</label><input type="number" step="0.001" name="estoque_atual" required></div><div class="form-group"><label>Estoque Mínimo</label><input type="number" step="0.001" name="estoque_minimo" required></div><div class="form-group"><label>Custo Médio (R$)</label><input type="number" step="0.01" name="custo_medio" required></div></div>
+            <div class="form-actions"><button type="submit" class="btn btn-primary">Salvar Insumo</button></div>
+        </form>
+        <form id="produto-form">
+            <div class="form-grid-produtos"><div class="form-group"><label for="produto-nome">Nome do Produto</label><input type="text" id="produto-nome" required></div><div class="form-group"><label for="produto-preco">Preço de Venda (R$)</label><input type="number" step="0.01" id="produto-preco" required></div><div class="form-group"><label for="produto-unidade">Unidade de Venda</label><input type="text" id="produto-unidade" placeholder="Porção, Unidade, Kg" required></div></div><div class="ficha-tecnica-builder"><h5>Montar Ficha Técnica (Receita)</h5><div class="form-grid-ficha"><select id="insumo-select"></select><input type="number" step="0.001" id="insumo-qtd" placeholder="Quantidade"><button type="button" id="btn-add-insumo-ficha" class="btn">Adicionar</button></div><ul id="lista-insumos-ficha"></ul></div>
+            <div class="form-actions"><button type="submit" class="btn btn-primary">Salvar Produto</button></div>
+        </form>
+        <form id="op-form">
+            <div class="form-grid-op"><div class="form-group"><label for="op-produto-select">Produto a ser produzido</label><select id="op-produto-select" required></select></div><div class="form-group"><label for="op-quantidade">Quantidade a produzir</label><input type="number" id="op-quantidade" min="1" step="1" required></div></div>
+            <div class="form-actions"><button type="submit" class="btn btn-primary">Gerar OP</button></div>
+        </form>
+        <form id="cc-form">
+            <div class="form-grid-cc"><div class="form-group"><label for="cc-nome">Nome do Centro de Custo</label><input type="text" id="cc-nome" placeholder="Ex: Restaurante Salão" required></div></div>
+            <div class="form-actions"><button type="submit" class="btn btn-primary">Salvar</button></div>
+        </form>
+        <form id="transferencia-form">
+            <div class="form-grid-transfer"><div class="form-group"><label>Produto</label><select id="transfer-produto-select" required></select></div><div class="form-group"><label>Quantidade</label><input type="number" id="transfer-quantidade" min="1" step="0.01" required></div><div class="form-group"><label>Para o Centro de Custo</label><select id="transfer-cc-select-to" required></select></div></div>
+            <div class="form-actions"><button type="submit" class="btn btn-primary">Transferir</button></div>
+        </form>
+        <form id="evento-form"><input type="hidden" id="evento-id"><h4>Dados do Cliente</h4><div class="form-grid-evento-cliente"><div class="form-group"><label for="evento-cliente-nome">Nome do Cliente</label><input type="text" id="evento-cliente-nome" required></div><div class="form-group"><label for="evento-cliente-telefone">Telefone</label><input type="tel" id="evento-cliente-telefone"></div><div class="form-group"><label for="evento-cliente-email">Email</label><input type="email" id="evento-cliente-email"></div></div><h4>Dados do Evento</h4><div class="form-grid-evento-dados"><div class="form-group"><label for="evento-tipo">Tipo de Evento</label><input type="text" id="evento-tipo" placeholder="Casamento, Aniversário..." required></div><div class="form-group"><label for="evento-data">Data e Hora</label><input type="datetime-local" id="evento-data" required></div><div class="form-group"><label for="evento-convidados">Nº de Convidados</label><input type="number" id="evento-convidados" min="1" required></div><div class="form-group"><label for="evento-status">Status</label><select id="evento-status" required><option value="Orçamento">Orçamento</option><option value="Confirmado">Confirmado</option><option value="Realizado">Realizado</option><option value="Cancelado">Cancelado</option></select></div></div><h4>Valores e Observações</h4><div class="form-grid-evento-obs"><div class="form-group"><label for="evento-valor">Valor do Orçamento (R$)</label><input type="number" step="0.01" id="evento-valor" required></div><div class="form-group"><label for="evento-obs">Observações</label><textarea id="evento-obs" rows="3"></textarea></div></div>
+            <div class="form-actions"><button type="submit" class="btn btn-primary">Salvar Evento</button><button type="button" class="btn-cancelar">Cancelar</button></div>
+        </form>
+        <form id="lancamento-form">
+            <input type="hidden" id="lancamento-id">
+            <div class="form-grid-financeiro-modal"><div class="form-group"><label for="lancamento-tipo">Tipo</label><select id="lancamento-tipo" required><option value="receber">A Receber</option><option value="pagar">A Pagar</option></select></div><div class="form-group"><label for="lancamento-conta">Conta (Obrigatório para liquidar)</label><select id="lancamento-conta"></select></div><div class="form-group"><label for="lancamento-desc">Descrição</label><input type="text" id="lancamento-desc" required></div><div class="form-group"><label for="lancamento-valor">Valor (R$)</label><input type="number" step="0.01" id="lancamento-valor" required></div><div class="form-group"><label for="lancamento-vencimento">Vencimento</label><input type="date" id="lancamento-vencimento" required></div><div class="form-group"><label for="lancamento-categoria">Categoria</label><input type="text" id="lancamento-categoria" list="categorias-list" placeholder="Ex: Fornecedores"></div></div><datalist id="categorias-list"></datalist>
+            <div class="form-actions"><button type="submit" class="btn btn-primary">Salvar Lançamento</button></div>
+        </form>
+        <form id="conta-form">
+            <div class="form-grid-cc"><div class="form-group"><label for="conta-nome">Nome da Conta</label><input type="text" id="conta-nome" placeholder="Ex: Banco do Brasil" required></div><div class="form-group"><label for="conta-saldo-inicial">Saldo Inicial (R$)</label><input type="number" step="0.01" id="conta-saldo-inicial" value="0" required></div></div>
+            <div class="form-actions"><button type="submit" class="btn btn-primary">Adicionar Conta</button></div>
+        </form>
+        <form id="conta-edit-form">
+            <input type="hidden" id="conta-id">
+            <div class="form-grid-cc">
+                <div class="form-group"><label for="conta-nome-edit">Nome da Conta</label><input type="text" id="conta-nome-edit" required></div>
+                <div class="form-group"><label for="conta-saldo-inicial-edit">Saldo Inicial (R$)</label><input type="number" step="0.01" id="conta-saldo-inicial-edit" required></div>
+            </div>
+            <div class="form-actions"><button type="submit" class="btn btn-primary">Salvar Alterações</button></div>
+        </form>
+        <form id="empresa-form">
+            <div class="form-grid-empresa">
+                <div class="form-group"><label for="empresa-nome">Nome da Empresa</label><input type="text" id="empresa-nome"></div>
+                <div class="form-group"><label for="empresa-cnpj">CNPJ</label><input type="text" id="empresa-cnpj"></div>
+                <div class="form-group"><label for="empresa-telefone">Telefone</label><input type="tel" id="empresa-telefone"></div>
+                <div class="form-group"><label for="empresa-email">Email</label><input type="email" id="empresa-email"></div>
+                <div class="form-group"><label for="empresa-overhead">Percentual de Despesas Fixas (%)</label><input type="number" step="0.1" id="empresa-overhead" placeholder="Ex: 15.5"></div>
+            </div>
+            <hr style="margin: 20px 0;">
+            <div class="form-grid-empresa">
+                <div class="form-group"><h4>Logotipo</h4><p>Selecione uma imagem (PNG, JPG).</p><input type="file" id="empresa-logo-input" accept="image/*"></div>
+                <div id="logo-preview-container"><h4>Preview</h4><img id="logo-preview" src="" alt="Preview do logo"></div>
+            </div>
+            <div class="form-actions"><button type="submit" class="btn btn-primary">Salvar Informações</button></div>
+        </form>
+        <form id="usuario-form">
+            <div class="form-grid-usuario"><div class="form-group"><label for="usuario-nome">Nome Completo</label><input type="text" id="usuario-nome" required></div><div class="form-group"><label for="usuario-login">Login</label><input type="text" id="usuario-login" required></div><div class="form-group"><label for="usuario-senha">Senha</label><input type="password" id="usuario-senha" placeholder="Apenas para demonstração" required></div><div class="form-group"><label for="usuario-perfil">Perfil</label><select id="usuario-perfil" required><option value="">Selecione...</option><option value="Administrador">Administrador</option><option value="Gerente">Gerente</option><option value="Financeiro">Financeiro</option><option value="Cozinheiro">Cozinheiro</option><option value="Vendedor">Vendedor</option></select></div></div>
+            <div class="form-actions"><button type="submit" class="btn btn-primary">Salvar Usuário</button></div>
+        </form>
+        <form id="doc-orcamento-form">
+            <div class="form-group"><label>Carregar dados de um evento:</label><select class="doc-form-select-evento"></select></div> <hr> <h4>Dados do Orçamento</h4><div class="form-grid-evento-cliente"><div class="form-group"><label>Nome do Cliente</label><input type="text" name="cliente_nome" required></div><div class="form-group"><label>CPF/CNPJ</label><input type="text" name="cliente_doc"></div><div class="form-group"><label>Endereço</label><input type="text" name="cliente_end"></div></div><div class="form-grid-evento-dados"><div class="form-group"><label>Tipo de Evento</label><input type="text" name="evento_tipo"></div><div class="form-group"><label>Data e Hora</label><input type="datetime-local" name="evento_data"></div><div class="form-group"><label>Local</label><input type="text" name="evento_local"></div></div><div class="form-group"><label>Itens/Serviços</label><textarea name="servicos_desc" rows="5"></textarea></div><div class="form-grid-evento-cliente"><div class="form-group"><label>Valor Total (R$)</label><input type="number" step="0.01" name="valor_total" required></div><div class="form-group"><label>Forma de Pgto</label><input type="text" name="forma_pgto"></div></div>
+            <div class="form-actions"><button type="submit" class="btn btn-primary" data-doc="orcamento">Gerar Orçamento</button></div>
+        </form>
+        <form id="doc-contrato-form">
+             <div class="form-group"><label>Carregar dados de um evento:</label><select class="doc-form-select-evento"></select></div> <hr> <h4>Dados do Contrato</h4><div class="form-grid-evento-cliente"><div class="form-group"><label>Nome do Cliente</label><input type="text" name="cliente_nome" required></div><div class="form-group"><label>CPF/CNPJ</label><input type="text" name="cliente_doc"></div><div class="form-group"><label>Endereço</label><input type="text" name="cliente_end"></div></div><div class="form-grid-evento-dados"><div class="form-group"><label>Tipo de Evento</label><input type="text" name="evento_tipo"></div><div class="form-group"><label>Data e Hora</label><input type="datetime-local" name="evento_data"></div><div class="form-group"><label>Local</label><input type="text" name="evento_local"></div></div><div class="form-group"><label>Itens/Serviços</label><textarea name="servicos_desc" rows="5"></textarea></div><div class="form-grid-evento-cliente"><div class="form-group"><label>Valor Total (R$)</label><input type="number" step="0.01" name="valor_total" required></div><div class="form-group"><label>Forma de Pgto</label><input type="text" name="forma_pgto"></div></div>
+            <div class="form-actions"><button type="submit" class="btn btn-primary" data-doc="contratoEvento">Gerar Contrato</button></div>
+        </form>
+        <form id="doc-recibo-form">
+            <h4>Dados do Recibo</h4><div class="form-grid-evento-cliente"><div class="form-group"><label>Recebemos de</label><input type="text" name="pagador" required></div><div class="form-group"><label>Valor Recebido (R$)</label><input type="number" step="0.01" name="valor_recebido" required></div></div><div class="form-group"><label>Referente a</label><textarea name="referente" rows="3" required></textarea></div>
+            <div class="form-actions"><button type="submit" class="btn btn-primary" data-doc="recibo">Gerar Recibo</button></div>
+        </form>
+        <form id="agenda-compromisso-form">
+            <input type="hidden" name="data"><div class="form-group"><label>Hora</label><input type="time" name="hora" required></div><div class="form-group"><label>Descrição</label><textarea name="descricao" rows="4" required></textarea></div>
+            <div class="form-actions"><button type="submit" class="btn btn-primary">Salvar</button></div>
+        </form>
+        <form id="entrada-mercado-form">
+            <div class="form-grid-entrada-mercado">
+                <div class="form-group" style="grid-column: 1 / 3;"><label for="entrada-insumo-select">Insumo</label><select id="entrada-insumo-select" required></select></div>
+                <div class="form-group"><label for="entrada-data">Data da Entrada</label><input type="date" id="entrada-data" required></div>
+                <div class="form-group"><label for="entrada-qtd">Qtd. Bruta</label><input type="number" step="0.001" id="entrada-qtd" required></div>
+                <div class="form-group" id="entrada-valor-group"><label for="entrada-valor">Valor (R$)</label><input type="number" step="0.01" id="entrada-valor" required></div>
+            </div>
+             <div class="form-group"><label for="entrada-metodo-pgto">Método de Pagamento</label>
+                <select id="entrada-metodo-pgto">
+                    <option value="debito_imediato">Débito em Conta (Imediato)</option>
+                    <option value="boleto_pagar">Boleto (A Pagar)</option>
+                    <option value="balanco">Balanço (Ajuste de Estoque)</option>
+                </select>
+            </div>
+            <div id="entrada-conta-container" class="form-group">
+                <label for="entrada-conta-select">Debitar da Conta</label>
+                <select id="entrada-conta-select" required></select>
+            </div>
+            <div id="entrada-vencimento-container" class="form-group" style="display: none;">
+                <label for="entrada-vencimento-boleto">Vencimento do Boleto</label>
+                <input type="date" id="entrada-vencimento-boleto" required>
+            </div>
+            <div class="form-actions"><button type="submit" class="btn btn-primary">Registrar Compra</button></div>
+        </form>
+        <form id="processar-entrada-form">
+            <input type="hidden" id="processar-entrada-id">
+            <p><strong>Insumo:</strong> <span id="processar-insumo-nome"></span></p>
+            <p><strong>Quantidade Bruta:</strong> <span id="processar-qtd-bruta"></span></p>
+            <hr style="margin: 16px 0;">
+            <div class="form-group">
+                <label for="processar-qtd-liquida">Informe a Quantidade Líquida (após processamento/limpeza)</label>
+                <input type="number" step="0.001" id="processar-qtd-liquida" required>
+            </div>
+            <div class="form-actions"><button type="submit" class="btn btn-primary">Salvar Processamento</button></div>
+        </form>
+    </div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // --- NÚCLEO DO SISTEMA ---
+        const navLinks = document.querySelectorAll('.nav-link');
+        const contentPanels = document.querySelectorAll('.content-panel');
+        const menuToggle = document.getElementById('menu-toggle');
+        const sidebar = document.getElementById('sidebar');
+        const mainModal = document.getElementById('main-modal');
+        const modalTitle = document.getElementById('modal-title');
+        const modalBody = document.getElementById('modal-body');
+        const modalCloseBtn = document.getElementById('modal-close-btn');
+
+        let currentDate = new Date();
+        let charts = {};
+        const KEYS = { insumos: 'sucreepe_insumos', produtos: 'sucreepe_produtos', ops: 'sucreepe_ordens_producao', ccs: 'sucreepe_centros_custo', estoque_cc: 'sucreepe_estoque_cc', vendas: 'sucreepe_vendas', eventos: 'sucreepe_eventos', financeiro: 'sucreepe_financeiro', usuarios: 'sucreepe_usuarios', empresa: 'sucreepe_empresa', contas: 'sucreepe_contas', compromissos: 'sucreepe_compromissos', entradas_mercado: 'sucreepe_entradas_mercado' };
+        let currentFichaTecnica = [];
+        let currentVendasBatch = [];
+
+        // --- NAVEGAÇÃO E UTILITÁRIOS ---
+        function switchPanel(targetId) {
+            contentPanels.forEach(p => p.classList.remove('active'));
+            navLinks.forEach(l => l.classList.remove('active'));
+            document.getElementById(targetId)?.classList.add('active');
+            document.querySelector(`.nav-link[data-target="${targetId}"]`)?.classList.add('active');
+            if (window.innerWidth <= 768) sidebar.classList.remove('open');
+            
+            const renderMap = {
+                'dashboard': renderDashboard,
+                'analise': renderAnalisePanel,
+                'agenda': () => renderCalendar(currentDate.getFullYear(), currentDate.getMonth()),
+                'producao': () => { renderOpsTable(); renderProdutosTable(); renderInsumosTable(); renderEntradasMercadoTable(); },
+                'vendas': renderVendasPanel,
+                'centros-custo': renderCentrosCustoPanel,
+                'eventos': renderEventosTable,
+                'financeiro': renderFinanceiroPanel,
+                'admin': renderUsuariosTable,
+                'relatorios': renderRelatoriosPanel,
+                'documentos': () => {} 
+            };
+            renderMap[targetId]?.();
+        }
+
+        const getData = (key) => JSON.parse(localStorage.getItem(key) || '{}');
+        const getListData = (key) => JSON.parse(localStorage.getItem(key) || '[]');
+        const saveData = (key, data) => localStorage.setItem(key, JSON.stringify(data));
+        const formatCurrency = (value) => `R$ ${parseFloat(value || 0).toFixed(2).replace('.', ',')}`;
+        
+        const formatDate = (dateStr) => {
+            if (!dateStr) return 'N/A';
+            const date = new Date(dateStr.includes('T') ? dateStr : dateStr + 'T03:00:00');
+            if (isNaN(date.getTime())) {
+                return 'Data Inválida';
+            }
+            return date.toLocaleDateString('pt-BR');
+        };
+
+        const escapeHtml = (text) => text ? text.toString().replace(/</g, "&lt;").replace(/>/g, "&gt;") : '';
+        const nl2br = (str) => str ? str.toString().replace(/(\r\n|\n\r|\r|\n)/g, '<br>') : '';
+        
+        navLinks.forEach(link => link.addEventListener('click', (e) => { e.preventDefault(); switchPanel(e.currentTarget.getAttribute('data-target')); }));
+        menuToggle?.addEventListener('click', () => sidebar.classList.toggle('open'));
+
+        // --- SISTEMA DE MODAL GENÉRICO ---
+        function openModal(title, content, onOpen) {
+            if(!content) {
+                console.error("Tentativa de abrir modal sem conteúdo.");
+                return;
+            }
+            modalTitle.textContent = title;
+            modalBody.innerHTML = content;
+            mainModal.classList.add('show');
+            onOpen?.(modalBody);
+        }
+
+        function closeModal() {
+            mainModal.classList.remove('show');
+            modalBody.innerHTML = '';
+        }
+
+        modalCloseBtn?.addEventListener('click', closeModal);
+        mainModal?.addEventListener('click', (e) => { if (e.target === mainModal) closeModal(); });
+        document.addEventListener('click', (e) => { if (e.target.matches('.btn-cancelar')) closeModal(); });
+        
+        // --- TRIGGERS DE MODAL PARA FORMULÁRIOS ---
+        const formTriggers = {
+            'insumo-form': { title: 'Cadastrar Novo Insumo', setup: setupInsumoForm },
+            'produto-form': { title: 'Cadastrar Novo Produto', setup: setupProdutoForm },
+            'op-form': { title: 'Gerar Ordem de Produção', setup: setupOpForm },
+            'cc-form': { title: 'Cadastrar Centro de Custo', setup: setupCcForm },
+            'conta-form': { title: 'Adicionar Nova Conta', setup: setupContaForm },
+            'conta-edit-form': { title: 'Editar Conta', setup: setupContaEditForm },
+            'transferencia-form': { title: 'Transferir Produto', setup: setupTransferenciaForm },
+            'evento-form': { title: 'Cadastrar Novo Evento', setup: setupEventoForm },
+            'lancamento-form': { title: 'Novo Lançamento Financeiro', setup: setupLancamentoForm },
+            'empresa-form': { title: 'Informações da Empresa', setup: setupEmpresaForm },
+            'usuario-form': { title: 'Cadastrar Novo Usuário', setup: setupUsuarioForm },
+            'agenda-compromisso-form': { title: 'Novo Compromisso', setup: setupAgendaCompromissoForm },
+            'entrada-mercado-form': { title: 'Registrar Entrada de Mercado', setup: setupEntradaMercadoForm },
+            'processar-entrada-form': { title: 'Processar Entrada de Insumo', setup: setupProcessarEntradaForm },
+            'doc-chooser-form': { title: 'Escolha o Tipo de Documento', setup: () => {} },
+            'doc-orcamento-form': { title: 'Gerar Orçamento', setup: setupDocOrcamentoForm },
+            'doc-contrato-form': { title: 'Gerar Contrato', setup: setupDocContratoForm },
+            'doc-recibo-form': { title: 'Gerar Recibo', setup: setupDocReciboForm }
+        };
+        
+        const chartColors = {
+            primary: 'rgba(45, 55, 72, 0.8)',
+            secondary: 'rgba(232, 62, 140, 0.8)',
+            accent: 'rgba(241, 196, 15, 0.8)',
+            danger: 'rgba(229, 62, 62, 0.8)',
+            success: 'rgba(56, 161, 105, 0.8)',
+            warning: 'rgba(221, 107, 32, 0.8)',
+            info: 'rgba(49, 130, 206, 0.8)',
+            purple: 'rgba(128, 90, 213, 0.8)'
+        };
+
+        // --- DASHBOARD ---
+        function renderChart(canvasId, type, data, options) {
+            const ctx = document.getElementById(canvasId)?.getContext('2d');
+            if (!ctx) return;
+            if (charts[canvasId]) {
+                charts[canvasId].destroy();
+            }
+            charts[canvasId] = new Chart(ctx, { type, data, options });
+        }
+
+        function renderDashboard() {
+            // Alertas
+            const alertasContainer = document.getElementById('alertas-container');
+            if (alertasContainer) {
+                alertasContainer.innerHTML = ''; let hasAlerts = false;
+                const insumos = getListData(KEYS.insumos).filter(i => parseFloat(i.estoque_atual) < parseFloat(i.estoque_minimo));
+                if (insumos.length > 0) { hasAlerts = true; let itemsHtml = insumos.map(i => `<li>${i.nome}: ${i.estoque_atual} / ${i.estoque_minimo} ${i.unidade_medida}</li>`).join(''); alertasContainer.innerHTML += `<div class="alerta alerta-estoque"><h4>Estoque Baixo</h4><ul>${itemsHtml}</ul></div>`; }
+                const hoje = new Date(); hoje.setHours(0,0,0,0); const prox7dias = new Date(hoje); prox7dias.setDate(hoje.getDate() + 7);
+                const financas = getListData(KEYS.financeiro).filter(l => { const dataVenc = new Date(l.data_vencimento + 'T03:00:00'); return l.status === 'aberto' && dataVenc >= hoje && dataVenc <= prox7dias; });
+                if (financas.length > 0) { hasAlerts = true; let itemsHtml = financas.map(l => `<li>[${l.tipo === 'pagar' ? 'PAGAR' : 'RECEBER'}] ${l.descricao} - ${formatCurrency(l.valor)} - Vence ${formatDate(l.data_vencimento)}</li>`).join(''); alertasContainer.innerHTML += `<div class="alerta alerta-financeiro"><h4>Contas a Vencer (Próx. 7 dias)</h4><ul>${itemsHtml}</ul></div>`; }
+                if (!hasAlerts) { alertasContainer.innerHTML = '<div class="alerta alerta-nenhum"><h4>Nenhum alerta no momento.</h4></div>'; }
+            }
+            
+            // Gráfico Receitas vs Despesas
+            let lancamentos = getListData(KEYS.financeiro).filter(l => l.status === 'liquidado' && l.data_pagamento && !isNaN(new Date(l.data_pagamento).getTime()));
+            const labels = [...new Set(lancamentos.map(l => new Date(l.data_pagamento + 'T03:00:00').toLocaleString('pt-BR', { month: 'short', year: 'numeric' })))].sort((a,b) => new Date('01 ' + a.replace(/ de /g,' ')) - new Date('01 ' + b.replace(/ de /g,' ')));
+            const receitas = labels.map(label => lancamentos.filter(l => new Date(l.data_pagamento + 'T03:00:00').toLocaleString('pt-BR', { month: 'short', year: 'numeric' }) === label && l.tipo === 'receber').reduce((sum, l) => sum + parseFloat(l.valor || 0), 0));
+            const despesas = labels.map(label => lancamentos.filter(l => new Date(l.data_pagamento + 'T03:00:00').toLocaleString('pt-BR', { month: 'short', year: 'numeric' }) === label && l.tipo === 'pagar').reduce((sum, l) => sum + parseFloat(l.valor || 0), 0));
+            renderChart('chart-receitas-despesas', 'bar', { labels: labels, datasets: [{ label: 'Receitas Liquidadas', data: receitas, backgroundColor: chartColors.success }, { label: 'Despesas Liquidadas', data: despesas, backgroundColor: chartColors.danger }] }, { responsive: true, maintainAspectRatio: false, plugins: { title: { display: true, text: 'Receitas vs. Despesas Liquidadas (Mês)' } } });
+            
+            // Gráfico Produtos em Estoque
+            const produtos = getListData(KEYS.produtos).map(p => ({
+                nome: p.nome,
+                valor: (parseFloat(p.estoque_central) || 0) * (parseFloat(p.preco_venda) || 0)
+            })).sort((a, b) => b.valor - a.valor).slice(0, 5);
+            renderChart('chart-produtos-valor', 'pie', { labels: produtos.map(p => p.nome), datasets: [{ label: 'Valor em Estoque', data: produtos.map(p => p.valor), backgroundColor: [chartColors.primary, chartColors.secondary, chartColors.accent, chartColors.info, chartColors.purple] }] }, { responsive: true, maintainAspectRatio: false, plugins: { title: { display: true, text: 'Top 5 Produtos em Estoque (Valor de Venda)' } } });
+            
+            renderFinanceiroDashboard();
+        }
+
+        // --- ANÁLISE ---
+        function renderAnalisePanel() { 
+            populateCCDropdowns(document.getElementById('analise-cc-select'), true); 
+            document.getElementById('analise-dre-body').innerHTML = `<tr><td colspan="2">Selecione um período e clique em "Aplicar Filtros".</td></tr>`;
+            renderChart('chart-vendas-cc', 'doughnut', { labels: [], datasets: []}, { responsive: true, maintainAspectRatio: false, plugins: { title: { display: true, text: 'Vendas por Centro de Custo (R$)' } } });
+        }
+        document.getElementById('btn-aplicar-filtros-analise')?.addEventListener('click', updateAnalise);
+        function updateAnalise() {
+            const inicio = document.getElementById('analise-inicio').value;
+            const fim = document.getElementById('analise-fim').value;
+            const ccId = document.getElementById('analise-cc-select').value;
+
+            if (!inicio || !fim) { alert('Por favor, selecione data de início e fim.'); return; }
+            
+            const { receitaBruta, custoProdutosVendidos, lucroBruto, despesasOperacionais, resultadoLiquido } = calcularDRE(inicio, fim, ccId);
+            
+            document.getElementById('analise-dre-body').innerHTML = `<tr><td>(+) Receita Bruta</td><td style="text-align:right;">${formatCurrency(receitaBruta)}</td></tr><tr><td>(-) CPV (Custo de Produto Vendido)</td><td style="text-align:right;">-${formatCurrency(custoProdutosVendidos)}</td></tr><tr class="total-row" style="font-weight: bold;"><td>(=) Lucro Bruto</td><td style="text-align:right;">${formatCurrency(lucroBruto)}</td></tr><tr><td>(-) Despesas Operacionais</td><td style="text-align:right;">-${formatCurrency(despesasOperacionais)}</td></tr><tr class="final-row" style="font-weight: bold; border-top: 2px solid #333;"><td><strong>(=) Resultado Líquido</strong></td><td style="text-align:right;"><strong class="${resultadoLiquido >= 0 ? 'positivo' : 'negativo'}">${formatCurrency(resultadoLiquido)}</strong></td></tr>`;
+            
+            let vendas = getListData(KEYS.vendas).filter(v => { const dataVenda = new Date(v.data); return dataVenda >= new Date(inicio + 'T00:00:00') && dataVenda <= new Date(fim + 'T23:59:59'); });
+            const vendasPorCC = getListData(KEYS.ccs).map(cc => ({ nome: cc.nome, total: vendas.filter(v => v.centroCustoId === cc.id).reduce((sum, v) => sum + v.valor_total, 0) })).filter(item => item.total > 0);
+            renderChart('chart-vendas-cc', 'doughnut', { labels: vendasPorCC.map(d => d.nome), datasets: [{ label: 'Vendas por C.Custo', data: vendasPorCC.map(d => d.total), backgroundColor: [chartColors.primary, chartColors.secondary, chartColors.accent, chartColors.danger, chartColors.purple], hoverOffset: 4 }] }, { responsive: true, maintainAspectRatio: false, plugins: { title: { display: true, text: 'Vendas por Centro de Custo (R$)' } } });
+        }
+        
+        // --- LÓGICA DE FORMULÁRIOS (SETUP) ---
+        function setupInsumoForm(modal) {
+            const form = modal.querySelector('form');
+            if(!form) return;
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const nome = form.querySelector('[name="nome"]').value.trim();
+                const unidade = form.querySelector('[name="unidade_medida"]').value.trim();
+                const estoqueAtual = form.querySelector('[name="estoque_atual"]').value;
+                const estoqueMinimo = form.querySelector('[name="estoque_minimo"]').value;
+                const custoMedio = form.querySelector('[name="custo_medio"]').value;
+
+                if (!nome || !unidade || estoqueAtual === '' || estoqueMinimo === '' || custoMedio === '') {
+                    alert('Por favor, preencha todos os campos do insumo.');
+                    return;
+                }
+
+                const insumos = getListData(KEYS.insumos);
+                insumos.push({ id: Date.now(), nome, unidade_medida: unidade, estoque_atual: parseFloat(estoqueAtual), estoque_minimo: parseFloat(estoqueMinimo), custo_medio: parseFloat(custoMedio) });
+                saveData(KEYS.insumos, insumos);
+                renderInsumosTable();
+                closeModal();
+            });
+        }
+
+        function setupProdutoForm(modal) {
+            currentFichaTecnica = [];
+            const form = modal.querySelector('form');
+            if(!form) return;
+
+            populateInsumosDropdown(form.querySelector('#insumo-select'));
+            renderCurrentFicha(modal);
+
+            form.querySelector('#btn-add-insumo-ficha').addEventListener('click', () => {
+                const id = form.querySelector('#insumo-select').value;
+                const qtd = form.querySelector('#insumo-qtd').value;
+                if (!id || !qtd || parseFloat(qtd) <= 0) {
+                    alert("Selecione um insumo e uma quantidade válida.");
+                    return;
+                }
+                currentFichaTecnica.push({ insumoId: parseInt(id), quantidade: parseFloat(qtd) });
+                renderCurrentFicha(modal);
+                form.querySelector('#insumo-select').value = '';
+                form.querySelector('#insumo-qtd').value = '';
+            });
+
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const nome = form.querySelector('#produto-nome').value.trim();
+                const preco = form.querySelector('#produto-preco').value;
+                const unidade = form.querySelector('#produto-unidade').value.trim();
+                if (!nome || !preco || !unidade || currentFichaTecnica.length === 0) {
+                    alert("Preencha todos os campos e adicione pelo menos um insumo à ficha técnica.");
+                    return;
+                }
+                const produtos = getListData(KEYS.produtos);
+                produtos.push({ id: Date.now(), nome, preco_venda: parseFloat(preco), unidade_venda: unidade, ficha_tecnica: currentFichaTecnica, estoque_central: 0 });
+                saveData(KEYS.produtos, produtos);
+                renderProdutosTable();
+                closeModal();
+            });
+        }
+        
+        function setupOpForm(modal) {
+            const form = modal.querySelector('form');
+            if(!form) return;
+            populateProdutosDropdown(form.querySelector('#op-produto-select'));
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const pId = parseInt(form.querySelector('#op-produto-select').value);
+                const qtd = parseInt(form.querySelector('#op-quantidade').value);
+                if (!pId || !qtd || qtd <= 0) {
+                    alert("Selecione um produto e uma quantidade válida para produzir.");
+                    return;
+                }
+                const ops = getListData(KEYS.ops);
+                ops.push({ id: Date.now(), produtoId: pId, quantidade_produzir: qtd, status: 'Pendente', data_emissao: new Date().toISOString() });
+                saveData(KEYS.ops, ops);
+                renderOpsTable();
+                closeModal();
+            });
+        }
+
+        function setupCcForm(modal) {
+            const form = modal.querySelector('form');
+            if(!form) return;
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const nomeInput = form.querySelector('#cc-nome');
+                if(!nomeInput) return;
+                const nome = nomeInput.value.trim();
+                if (!nome) {
+                    alert("O nome do Centro de Custo não pode estar vazio.");
+                    return;
+                }
+                const ccs = getListData(KEYS.ccs);
+                ccs.push({ id: Date.now(), nome });
+                saveData(KEYS.ccs, ccs);
+                renderCcsTable();
+                populateCCDropdowns(document.getElementById('venda-cc-select'));
+                closeModal();
+            });
+        }
+
+        function setupTransferenciaForm(modal) {
+            const form = modal.querySelector('form');
+            if(!form) return;
+
+            populateProdutosDropdown(form.querySelector('#transfer-produto-select'));
+            populateCCDropdowns(form.querySelector('#transfer-cc-select-to'));
+            
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const pId = parseInt(form.querySelector('#transfer-produto-select').value);
+                const qtd = parseFloat(form.querySelector('#transfer-quantidade').value);
+                const ccId = parseInt(form.querySelector('#transfer-cc-select-to').value);
+                if (!pId || !qtd || !ccId || qtd <= 0) {
+                    alert("Selecione produto, quantidade e centro de custo de destino.");
+                    return;
+                }
+                let produtos = getListData(KEYS.produtos);
+                const pIdx = produtos.findIndex(p => p.id === pId);
+                if (pIdx === -1 || (produtos[pIdx].estoque_central || 0) < qtd) {
+                    alert("Estoque central insuficiente para realizar a transferência.");
+                    return;
+                }
+                produtos[pIdx].estoque_central -= qtd;
+                saveData(KEYS.produtos, produtos);
+                let estCC = getListData(KEYS.estoque_cc);
+                const estIdx = estCC.findIndex(item => item.produtoId === pId && item.centroCustoId === ccId);
+                if (estIdx > -1) estCC[estIdx].quantidade += qtd;
+                else estCC.push({ id: Date.now(), centroCustoId: ccId, produtoId: pId, quantidade: qtd });
+                saveData(KEYS.estoque_cc, estCC);
+                renderProdutosTable();
+                closeModal();
+            });
+        }
+
+        function setupEventoForm(modal) {
+            const form = modal.querySelector('form');
+            if(!form) return;
+            
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const idInput = form.querySelector('#evento-id');
+                const id = idInput ? idInput.value : null;
+
+                const nomeCliente = form.querySelector('#evento-cliente-nome').value.trim();
+                const tipoEvento = form.querySelector('#evento-tipo').value.trim();
+                const dataEvento = form.querySelector('#evento-data').value;
+                const valor = form.querySelector('#evento-valor').value;
+
+                if(!nomeCliente || !tipoEvento || !dataEvento || !valor) {
+                    alert("Por favor, preencha os campos obrigatórios (Nome do Cliente, Tipo, Data e Valor).");
+                    return;
+                }
+
+                const dados = { id: id ? parseInt(id) : Date.now(), nomeCliente: nomeCliente, telefoneCliente: form.querySelector('#evento-cliente-telefone').value, emailCliente: form.querySelector('#evento-cliente-email').value, tipoEvento: tipoEvento, dataEvento: dataEvento, numConvidados: parseInt(form.querySelector('#evento-convidados').value) || 1, status: form.querySelector('#evento-status').value, valorOrcamento: parseFloat(valor), observacoes: form.querySelector('#evento-obs').value };
+                let eventos = getListData(KEYS.eventos);
+                if (id) {
+                    const idx = eventos.findIndex(ev => ev.id === parseInt(id));
+                    if (idx > -1) eventos[idx] = dados;
+                } else { eventos.push(dados); }
+                saveData(KEYS.eventos, eventos);
+                renderEventosTable();
+                closeModal();
+            });
+        }
+        
+        function setupLancamentoForm(modal) {
+            const form = modal.querySelector('form');
+            if(!form) return;
+
+            populateContasDropdowns(form.querySelector('#lancamento-conta'));
+            updateCategoriasDatalist(form.querySelector('#categorias-list'));
+
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const id = form.querySelector('#lancamento-id').value;
+
+                const desc = form.querySelector('#lancamento-desc').value.trim();
+                const valor = form.querySelector('#lancamento-valor').value;
+                const vencimento = form.querySelector('#lancamento-vencimento').value;
+
+                if(!desc || !valor || !vencimento) {
+                    alert("Preencha Descrição, Valor e Vencimento.");
+                    return;
+                }
+
+                const dados = { 
+                    tipo: form.querySelector('#lancamento-tipo').value, 
+                    contaId: parseInt(form.querySelector('#lancamento-conta').value) || null, 
+                    descricao: desc, 
+                    valor: parseFloat(valor), 
+                    data_vencimento: vencimento, 
+                    categoria: form.querySelector('#lancamento-categoria').value.trim()
+                };
+
+                let financas = getListData(KEYS.financeiro);
+
+                if (id) { // Modo Edição
+                    const index = financas.findIndex(f => f.id === parseInt(id));
+                    if (index > -1) {
+                        financas[index] = { ...financas[index], ...dados };
+                    }
+                } else { // Modo Criação
+                    dados.id = Date.now();
+                    dados.status = 'aberto';
+                    financas.push(dados);
+                }
+                
+                saveData(KEYS.financeiro, financas);
+                renderFinanceiroPanel();
+                renderCalendar(currentDate.getFullYear(), currentDate.getMonth());
+                closeModal();
+            });
+        }
+
+        function setupContaForm(modal) {
+            const form = modal.querySelector('form');
+            if(!form) return;
+            form.addEventListener('submit', e => {
+                e.preventDefault();
+                const nomeInput = form.querySelector('#conta-nome');
+                const saldoInicialInput = form.querySelector('#conta-saldo-inicial');
+                if(!nomeInput || !saldoInicialInput) return;
+
+                const nome = nomeInput.value.trim();
+                const saldoInicialValue = saldoInicialInput.value;
+                
+                if (!nome || saldoInicialValue === '') {
+                    alert("Por favor, preencha o nome da conta e o saldo inicial.");
+                    return;
+                }
+                const saldoInicial = parseFloat(saldoInicialValue);
+                if(isNaN(saldoInicial)){
+                    alert("O saldo inicial deve ser um número válido.");
+                    return;
+                }
+                const contas = getListData(KEYS.contas);
+                contas.push({ id: Date.now(), nome, saldoInicial });
+                saveData(KEYS.contas, contas);
+                renderFinanceiroPanel();
+                closeModal();
+            });
+        }
+
+        function setupContaEditForm(modal) {
+            const form = modal.querySelector('form');
+            if (!form) return;
+
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const id = form.querySelector('#conta-id').value;
+                const nome = form.querySelector('#conta-nome-edit').value.trim();
+                const saldoInicial = form.querySelector('#conta-saldo-inicial-edit').value;
+
+                if (!id || !nome || saldoInicial === '') {
+                    alert('Todos os campos são obrigatórios.');
+                    return;
+                }
+
+                let contas = getListData(KEYS.contas);
+                const index = contas.findIndex(c => c.id === parseInt(id));
+
+                if (index > -1) {
+                    contas[index].nome = nome;
+                    contas[index].saldoInicial = parseFloat(saldoInicial);
+                    saveData(KEYS.contas, contas);
+                    renderFinanceiroPanel();
+                    closeModal();
+                } else {
+                    alert('Erro: Conta não encontrada.');
+                }
+            });
+        }
+
+        function setupEmpresaForm(modal) {
+            const form = modal.querySelector('form');
+            if(!form) return;
+
+            const info = getData(KEYS.empresa);
+            form.querySelector('#empresa-nome').value = info.nome || '';
+            form.querySelector('#empresa-cnpj').value = info.cnpj || '';
+            form.querySelector('#empresa-telefone').value = info.telefone || '';
+            form.querySelector('#empresa-email').value = info.email || '';
+            form.querySelector('#empresa-overhead').value = info.overhead_percentual || '';
+            const logoPreview = form.querySelector('#logo-preview');
+            if (info.logo) logoPreview.src = info.logo;
+
+            form.querySelector('#empresa-logo-input').addEventListener('change', e => {
+                const file = e.target.files[0]; if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (event) => { logoPreview.src = event.target.result; };
+                reader.readAsDataURL(file);
+            });
+
+            form.addEventListener('submit', e => {
+                e.preventDefault();
+                const newInfo = { 
+                    nome: form.querySelector('#empresa-nome').value, 
+                    cnpj: form.querySelector('#empresa-cnpj').value, 
+                    telefone: form.querySelector('#empresa-telefone').value, 
+                    email: form.querySelector('#empresa-email').value, 
+                    logo: logoPreview.src,
+                    overhead_percentual: parseFloat(form.querySelector('#empresa-overhead').value) || 0
+                };
+                saveData(KEYS.empresa, newInfo);
+                alert("Informações da empresa salvas com sucesso!");
+                renderProdutosTable();
+                closeModal();
+            });
+        }
+        
+        function setupUsuarioForm(modal) {
+            const form = modal.querySelector('form');
+            if(!form) return;
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const nome = form.querySelector('#usuario-nome').value.trim();
+                const login = form.querySelector('#usuario-login').value.trim();
+                const senha = form.querySelector('#usuario-senha').value;
+                const perfil = form.querySelector('#usuario-perfil').value;
+                
+                if (!nome || !login || !senha || !perfil) {
+                    alert("Por favor, preencha todos os campos para o novo usuário.");
+                    return;
+                }
+                const usuarios = getListData(KEYS.usuarios);
+                usuarios.push({ id: Date.now(), nome, login, perfil });
+                saveData(KEYS.usuarios, usuarios);
+                renderUsuariosTable();
+                closeModal();
+            });
+        }
+        
+        function setupAgendaCompromissoForm(modal, data = null) {
+            const form = modal.querySelector('form');
+            if(!form) return;
+
+            const dataInput = form.querySelector('input[name="data"]');
+            if (data) {
+                dataInput.value = data;
+            } else {
+                dataInput.value = new Date().toISOString().split('T')[0];
+            }
+            
+            form.addEventListener('submit', (ev) => {
+                ev.preventDefault();
+                const hora = form.querySelector('[name="hora"]').value;
+                const descricao = form.querySelector('[name="descricao"]').value.trim();
+                
+                if(!hora || !descricao){
+                    alert("Por favor, preencha a hora e a descrição do compromisso.");
+                    return;
+                }
+                const compromissos = getListData(KEYS.compromissos);
+                compromissos.push({ id: Date.now(), data: dataInput.value, hora: hora, descricao: descricao });
+                saveData(KEYS.compromissos, compromissos);
+                renderCalendar(currentDate.getFullYear(), currentDate.getMonth());
+                closeModal();
+            });
+        }
+
+        function setupEntradaMercadoForm(modal) {
+            const form = modal.querySelector('form');
+            if (!form) return;
+            populateInsumosDropdown(form.querySelector('#entrada-insumo-select'));
+            populateContasDropdowns(form.querySelector('#entrada-conta-select'));
+            form.querySelector('#entrada-data').value = new Date().toISOString().split('T')[0];
+
+            const metodoPgtoSelect = form.querySelector('#entrada-metodo-pgto');
+            const contaContainer = form.querySelector('#entrada-conta-container');
+            const vencimentoContainer = form.querySelector('#entrada-vencimento-container');
+            const contaSelect = form.querySelector('#entrada-conta-select');
+            const vencimentoInput = form.querySelector('#entrada-vencimento-boleto');
+            const submitButton = form.querySelector('button[type="submit"]');
+            const valorGroup = form.querySelector('#entrada-valor-group');
+            const valorInput = form.querySelector('#entrada-valor');
+
+            const togglePaymentFields = () => {
+                const metodo = metodoPgtoSelect.value;
+                if (metodo === 'debito_imediato') {
+                    contaContainer.style.display = 'block';
+                    contaSelect.required = true;
+                    vencimentoContainer.style.display = 'none';
+                    vencimentoInput.required = false;
+                    valorGroup.style.display = 'block';
+                    valorInput.required = true;
+                    submitButton.textContent = "Registrar Compra";
+                } else if (metodo === 'boleto_pagar') {
+                    contaContainer.style.display = 'none';
+                    contaSelect.required = false;
+                    vencimentoContainer.style.display = 'block';
+                    vencimentoInput.required = true;
+                    valorGroup.style.display = 'block';
+                    valorInput.required = true;
+                    submitButton.textContent = "Registrar Compra e Lançar Boleto";
+                } else { // balanco
+                    contaContainer.style.display = 'none';
+                    contaSelect.required = false;
+                    vencimentoContainer.style.display = 'none';
+                    vencimentoInput.required = false;
+                    valorGroup.style.display = 'none';
+                    valorInput.required = false;
+                    submitButton.textContent = "Registrar Entrada por Balanço";
+                }
+            };
+            
+            metodoPgtoSelect.addEventListener('change', togglePaymentFields);
+            togglePaymentFields();
+
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const metodo = metodoPgtoSelect.value;
+                const insumoId = parseInt(form.querySelector('#entrada-insumo-select').value);
+                const dataCompra = form.querySelector('#entrada-data').value;
+                const qtdBruta = parseFloat(form.querySelector('#entrada-qtd').value);
+                const valorCompra = parseFloat(valorInput.value) || 0;
+
+                if (isNaN(insumoId) || !dataCompra || isNaN(qtdBruta) || (metodo !== 'balanco' && isNaN(valorCompra))) {
+                    alert("Por favor, preencha todos os dados da entrada.");
+                    return;
+                }
+
+                if (metodo === 'balanco') {
+                    const insumos = getListData(KEYS.insumos);
+                    const insumoIndex = insumos.findIndex(i => i.id === insumoId);
+                    if (insumoIndex === -1) {
+                        alert("Erro: Insumo não encontrado. A operação foi cancelada.");
+                        return;
+                    }
+                    
+                    insumos[insumoIndex].estoque_atual += qtdBruta;
+                    saveData(KEYS.insumos, insumos);
+
+                    const entradas = getListData(KEYS.entradas_mercado);
+                    entradas.push({
+                        id: Date.now(),
+                        insumoId: insumoId,
+                        data_compra: dataCompra,
+                        quantidade_bruta: qtdBruta,
+                        valor_compra: 0,
+                        status: 'Processado'
+                    });
+                    saveData(KEYS.entradas_mercado, entradas);
+
+                    alert('Entrada por balanço registrada com sucesso. O estoque foi atualizado.');
+                    renderInsumosTable();
+                    renderEntradasMercadoTable();
+                    closeModal();
+                } else {
+                    const entradaData = { insumoId, dataCompra, qtdBruta, valorCompra };
+                    if (metodo === 'debito_imediato') {
+                        const contaId = parseInt(contaSelect.value);
+                        if (isNaN(contaId)) {
+                            alert("Por favor, selecione a conta para débito.");
+                            return;
+                        }
+                        entradaData.contaId = contaId;
+                        finalizarEntrada(entradaData, { status: 'liquidado' });
+                        closeModal();
+                    } else { // boleto_pagar
+                        const vencimento = vencimentoInput.value;
+                        if (!vencimento) {
+                            alert("Por favor, informe a data de vencimento do boleto.");
+                            return;
+                        }
+                        entradaData.contaId = null;
+                        finalizarEntrada(entradaData, { status: 'aberto', vencimento, categoria: 'Compras de Insumos' });
+                        closeModal();
+                    }
+                }
+            });
+        }
+        
+        function finalizarEntrada(entradaData, financasOpts) {
+            const insumos = getListData(KEYS.insumos);
+            const insumoIndex = insumos.findIndex(i => i.id === entradaData.insumoId);
+            if (insumoIndex === -1) {
+                alert("Erro: Insumo não encontrado. A operação foi cancelada.");
+                return;
+            }
+            
+            insumos[insumoIndex].estoque_atual += entradaData.qtdBruta;
+            saveData(KEYS.insumos, insumos);
+
+            const entradas = getListData(KEYS.entradas_mercado);
+            entradas.push({
+                id: Date.now(),
+                insumoId: entradaData.insumoId,
+                data_compra: entradaData.dataCompra,
+                quantidade_bruta: entradaData.qtdBruta,
+                valor_compra: entradaData.valorCompra,
+                status: 'Nao Processado'
+            });
+            saveData(KEYS.entradas_mercado, entradas);
+            
+            const financas = getListData(KEYS.financeiro);
+            const lancamento = { 
+                id: Date.now(), 
+                tipo: 'pagar', 
+                descricao: `Compra de ${insumos[insumoIndex].nome}`, 
+                valor: entradaData.valorCompra, 
+                categoria: financasOpts.categoria || 'Compras de Insumos',
+                status: financasOpts.status
+            };
+
+            if(financasOpts.status === 'liquidado') {
+                lancamento.contaId = entradaData.contaId;
+                lancamento.data_vencimento = entradaData.dataCompra;
+                lancamento.data_pagamento = entradaData.dataCompra;
+            } else { // Boleto
+                lancamento.contaId = null;
+                lancamento.data_vencimento = financasOpts.vencimento;
+                lancamento.data_pagamento = null;
+            }
+            financas.push(lancamento);
+            saveData(KEYS.financeiro, financas);
+
+            renderInsumosTable();
+            renderEntradasMercadoTable();
+            renderFinanceiroPanel();
+            renderCalendar(currentDate.getFullYear(), currentDate.getMonth());
+        }
+
+        function setupProcessarEntradaForm(modal) {
+            const form = modal.querySelector('form');
+            if (!form) return;
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const entradaId = parseInt(form.querySelector('#processar-entrada-id').value);
+                const qtdLiquida = parseFloat(form.querySelector('#processar-qtd-liquida').value);
+                
+                const entradas = getListData(KEYS.entradas_mercado);
+                const entradaIndex = entradas.findIndex(en => en.id === entradaId);
+                if (entradaIndex === -1) {
+                    alert("Entrada não encontrada!");
+                    return;
+                }
+                const entrada = entradas[entradaIndex];
+
+                if (isNaN(qtdLiquida) || qtdLiquida < 0 || qtdLiquida > entrada.quantidade_bruta) {
+                    alert("A quantidade líquida deve ser um valor válido e menor ou igual à quantidade bruta.");
+                    return;
+                }
+
+                const perda = entrada.quantidade_bruta - qtdLiquida;
+
+                const insumos = getListData(KEYS.insumos);
+                const insumoIndex = insumos.findIndex(i => i.id === entrada.insumoId);
+                if (insumoIndex > -1) {
+                    insumos[insumoIndex].estoque_atual -= perda;
+                    saveData(KEYS.insumos, insumos);
+                }
+
+                entrada.quantidade_liquida = qtdLiquida;
+                entrada.status = 'Processado';
+                saveData(KEYS.entradas_mercado, entradas);
+
+                renderEntradasMercadoTable();
+                renderInsumosTable();
+                closeModal();
+            });
+        }
+
+        // --- RENDERIZAÇÃO DE TABELAS E COMPONENTES ---
+        function renderInsumosTable() { const insumos = getListData(KEYS.insumos); const tbody = document.getElementById('insumos-table-body'); if (!tbody) return; tbody.innerHTML = ''; insumos.forEach(i => { const status = parseFloat(i.estoque_atual) < parseFloat(i.estoque_minimo) ? '<span class="status status-baixo">Baixo</span>' : '<span class="status status-ok">OK</span>'; tbody.innerHTML += `<tr><td data-label="ID">${i.id}</td><td data-label="Insumo">${i.nome}</td><td data-label="Estoque">${parseFloat(i.estoque_atual).toFixed(3)} ${i.unidade_medida}</td><td data-label="Mínimo">${parseFloat(i.estoque_minimo).toFixed(3)}</td><td data-label="Status">${status}</td><td data-label="Ações"><button class="btn-danger btn-sm" data-id="${i.id}" data-action="excluir-insumo">X</button></td></tr>`; }); }
+        function populateInsumosDropdown(select) { if (!select) return; select.innerHTML = '<option value="">Selecione...</option>'; getListData(KEYS.insumos).forEach(i => { select.innerHTML += `<option value="${i.id}">${i.nome} (${i.unidade_medida})</option>`; }); }
+        function renderCurrentFicha(modal) { const ul = modal.querySelector('#lista-insumos-ficha'); if (!ul) return; ul.innerHTML = ''; const insumos = getListData(KEYS.insumos); currentFichaTecnica.forEach((item, index) => { const det = insumos.find(i => i.id === parseInt(item.insumoId)); if (det) ul.innerHTML += `<li><span>${det.nome}</span><span>${item.quantidade} ${det.unidade_medida}</span><button type="button" class="btn-danger btn-sm" data-action="remover-item-ficha" data-index="${index}">&times;</button></li>`; }); }
+        
+        function renderProdutosTable() {
+            const produtos = getListData(KEYS.produtos);
+            const insumos = getListData(KEYS.insumos);
+            const effectiveCosts = getEffectiveInsumoCosts();
+            const overhead = getData(KEYS.empresa).overhead_percentual || 0;
+            const tbody = document.getElementById('produtos-table-body');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+            produtos.forEach(p => {
+                const custoReceita = p.ficha_tecnica.reduce((t, item) => {
+                    const i = insumos.find(x => x.id === parseInt(item.insumoId));
+                    if (!i) return t;
+                    const custoUnitario = effectiveCosts[i.id] || i.custo_medio || 0;
+                    return t + (custoUnitario * (item.quantidade || 0));
+                }, 0);
+                const custoFinal = custoReceita * (1 + (overhead / 100));
+                tbody.innerHTML += `<tr>
+                    <td data-label="Produto">${p.nome}</td>
+                    <td data-label="Preço Venda">${formatCurrency(p.preco_venda)}</td>
+                    <td data-label="Custo Receita">${formatCurrency(custoReceita)}</td>
+                    <td data-label="Custo Final (c/ Desp.)"><strong>${formatCurrency(custoFinal)}</strong></td>
+                    <td data-label="Estoque Central">${(p.estoque_central || 0).toFixed(2)} ${p.unidade_venda}</td>
+                    <td data-label="Ações"><button class="btn-danger btn-sm" data-id="${p.id}" data-action="excluir-produto">X</button></td>
+                </tr>`;
+            });
+        }
+        
+        function populateProdutosDropdown(select) { if (!select) return; select.innerHTML = '<option value="">Selecione...</option>'; getListData(KEYS.produtos).forEach(p => { select.innerHTML += `<option value="${p.id}">${p.nome}</option>`; }); }
+        function renderOpsTable() { const ops = getListData(KEYS.ops); const produtos = getListData(KEYS.produtos); const tbody = document.getElementById('ops-table-body'); if (!tbody) return; tbody.innerHTML = ''; ops.sort((a, b) => b.id - a.id).forEach(op => { const p = produtos.find(x => x.id === op.produtoId); let a = 'Concluída'; if (op.status === 'Pendente') a = `<button class="btn btn-sm btn-primary" data-action="iniciar" data-id="${op.id}">Iniciar</button>`; else if (op.status === 'Em Produção') a = `<button class="btn btn-sm btn-success" data-action="finalizar" data-id="${op.id}">Finalizar</button>`; tbody.innerHTML += `<tr><td data-label="OP ID">OP-${op.id}</td><td data-label="Produto">${p ? p.nome : 'N/A'}</td><td data-label="Qtd.">${op.quantidade_produzir}</td><td data-label="Emissão">${formatDate(op.data_emissao)}</td><td data-label="Status"><span class="status status-${op.status.toLowerCase().replace(/\s/g, '')}">${op.status}</span></td><td data-label="Ações">${a}</td></tr>`; }); }
+        function populateCCDropdowns(select, includeGeral = false) { if(!select) return; const ccs = getListData(KEYS.ccs); const currentValue = select.value; select.innerHTML = `<option value="">${includeGeral ? 'Todos' : 'Selecione...'}</option>`; if(includeGeral) { select.innerHTML = `<option value="geral">Todos</option>`; } ccs.forEach(cc => { select.innerHTML += `<option value="${cc.id}">${cc.nome}</option>`; }); select.value = currentValue; }
+        function renderCcsTable() { const ccs = getListData(KEYS.ccs); const tbody = document.getElementById('ccs-table-body'); if (!tbody) return; tbody.innerHTML = ''; ccs.forEach(cc => { tbody.innerHTML += `<tr><td data-label="ID">${cc.id}</td><td data-label="Nome">${cc.nome}</td><td data-label="Ações"><button class="btn-danger btn-sm" data-id="${cc.id}" data-action="excluir-cc">X</button></td></tr>`; }); }
+        function renderEventosTable() { const eventos = getListData(KEYS.eventos); const tbody = document.getElementById('eventos-table-body'); if (!tbody) return; tbody.innerHTML = ''; eventos.sort((a, b) => new Date(a.dataEvento) - new Date(b.dataEvento)).forEach(e => { const dataF = e.dataEvento ? new Date(e.dataEvento).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'Data não definida'; tbody.innerHTML += `<tr><td data-label="Data">${dataF}</td><td data-label="Evento">${e.tipoEvento}</td><td data-label="Cliente">${e.nomeCliente}</td><td data-label="Status"><span class="status status-${e.status.toLowerCase()}">${e.status}</span></td><td data-label="Ações"><button class="btn btn-sm" data-action="editar-evento" data-id="${e.id}">Editar</button><button class="btn-danger btn-sm" data-action="excluir-evento" data-id="${e.id}">X</button></td></tr>`; }); }
+        function renderFinanceiroDashboard() { const l = getListData(KEYS.financeiro); const hoje = new Date(); const pMes = new Date(hoje.getFullYear(), hoje.getMonth(), 1); const uMes = new Date(hoje.getFullYear(), hoje.getMonth() + 1, 0); const rec = l.filter(x => x.tipo === 'receber' && x.status === 'aberto' && new Date(x.data_vencimento + 'T03:00:00') >= pMes && new Date(x.data_vencimento + 'T03:00:00') <= uMes).reduce((t, x) => t + parseFloat(x.valor), 0); const pag = l.filter(x => x.tipo === 'pagar' && x.status === 'aberto' && new Date(x.data_vencimento + 'T03:00:00') >= pMes && new Date(x.data_vencimento + 'T03:00:00') <= uMes).reduce((t, x) => t + parseFloat(x.valor), 0); const saldoTotalContas = getListData(KEYS.contas).reduce((total, conta) => total + calcularSaldoAtual(conta.id), 0); const kpiSaldo = document.getElementById('kpi-saldo'); kpiSaldo.textContent = formatCurrency(saldoTotalContas); kpiSaldo.className = `kpi-value ${saldoTotalContas >= 0 ? 'positivo' : 'negativo'}`; document.getElementById('kpi-receber').textContent = formatCurrency(rec); document.getElementById('kpi-pagar').textContent = formatCurrency(pag); }
+        function renderFinanceiroTables() { const l = getListData(KEYS.financeiro); const tbodyP = document.getElementById('contas-pagar-table-body'); const tbodyR = document.getElementById('contas-receber-table-body'); if (!tbodyP || !tbodyR) return; tbodyP.innerHTML = ''; tbodyR.innerHTML = ''; l.filter(x => x.tipo === 'pagar').sort((a,b) => new Date(a.data_vencimento) - new Date(b.data_vencimento)).forEach(x => { const a = x.status === 'aberto' ? `<div class="actions-cell"><button class="btn btn-sm btn-success" data-action="liquidar" data-id="${x.id}">Pagar</button> <button class="btn btn-sm btn-warning" data-action="editar-lancamento" data-id="${x.id}">Editar</button> <button class="btn-danger btn-sm" data-action="excluir-fin" data-id="${x.id}">X</button></div>` : `Pago em ${formatDate(x.data_pagamento)}`; tbodyP.innerHTML += `<tr><td data-label="Vencimento">${formatDate(x.data_vencimento)}</td><td data-label="Descrição">${x.descricao}</td><td data-label="Valor">${formatCurrency(x.valor)}</td><td data-label="Status"><span class="status status-${x.status}">${x.status}</span></td><td data-label="Ações">${a}</td></tr>`; }); l.filter(x => x.tipo === 'receber').sort((a,b) => new Date(a.data_vencimento) - new Date(b.data_vencimento)).forEach(x => { const a = x.status === 'aberto' ? `<div class="actions-cell"><button class="btn btn-sm btn-success" data-action="liquidar" data-id="${x.id}">Receber</button> <button class="btn btn-sm btn-warning" data-action="editar-lancamento" data-id="${x.id}">Editar</button> <button class="btn-danger btn-sm" data-action="excluir-fin" data-id="${x.id}">X</button></div>` : `Recebido em ${formatDate(x.data_pagamento)}`; tbodyR.innerHTML += `<tr><td data-label="Vencimento">${formatDate(x.data_vencimento)}</td><td data-label="Descrição">${x.descricao}</td><td data-label="Valor">${formatCurrency(x.valor)}</td><td data-label="Status"><span class="status status-${x.status}">${x.status}</span></td><td data-label="Ações">${a}</td></tr>`; }); }
+        function populateContasDropdowns(select) { if (!select) return; const contas = getListData(KEYS.contas); select.innerHTML = '<option value="">Selecione...</option>'; contas.forEach(c => select.innerHTML += `<option value="${c.id}">${c.nome}</option>`); }
+        function calcularSaldoAtual(contaId) { const conta = getListData(KEYS.contas).find(c => c.id === contaId); if (!conta) return 0; const saldoInicial = parseFloat(conta.saldoInicial || 0); const totalMovimentado = getListData(KEYS.financeiro).filter(f => f.contaId === contaId && f.status === 'liquidado').reduce((total, f) => total + (f.tipo === 'receber' ? parseFloat(f.valor) : -parseFloat(f.valor)), 0); return saldoInicial + totalMovimentado; }
+        function renderContasTable() { const tbody = document.getElementById('contas-table-body'); if(!tbody) return; tbody.innerHTML = ''; getListData(KEYS.contas).forEach(c => { const actions = `<div class="actions-cell"><button class="btn btn-sm btn-warning" data-action="editar-conta" data-id="${c.id}">Editar</button><button class="btn btn-sm btn-info" data-action="extrato-conta" data-id="${c.id}">Extrato</button><button class="btn btn-sm btn-danger" data-id="${c.id}" data-action="excluir-conta">X</button></div>`; tbody.innerHTML += `<tr><td data-label="Conta">${c.nome}</td><td data-label="Saldo Inicial">${formatCurrency(c.saldoInicial)}</td><td data-label="Saldo Atual"><strong>${formatCurrency(calcularSaldoAtual(c.id))}</strong></td><td data-label="Ações">${actions}</td></tr>`; }); }
+        function renderUsuariosTable() { const tbody = document.getElementById('usuarios-table-body'); if(!tbody) return; tbody.innerHTML = ''; getListData(KEYS.usuarios).forEach(u => { tbody.innerHTML += `<tr><td data-label="ID">${u.id}</td><td data-label="Nome">${u.nome}</td><td data-label="Login">${u.login}</td><td data-label="Perfil">${u.perfil}</td><td data-label="Ações"><button class="btn-danger btn-sm" data-id="${u.id}" data-action="excluir-usuario">X</button></td></tr>`; }); }
+        function updateCategoriasDatalist(datalist) { if (!datalist) return; const categorias = [...new Set(getListData(KEYS.financeiro).map(l => l.categoria).filter(Boolean))]; datalist.innerHTML = categorias.map(c => `<option value="${c}"></option>`).join(''); }
+        function renderFinanceiroPanel(){ renderFinanceiroDashboard(); renderFinanceiroTables(); renderContasTable(); const l = getListData(KEYS.financeiro); const porStatus = l.reduce((acc, curr) => { acc[curr.status] = (acc[curr.status] || 0) + 1; return acc; }, {}); const porCategoria = l.filter(x=> x.tipo==='pagar' && x.status==='liquidado' && x.categoria).reduce((acc, curr) => { acc[curr.categoria] = (acc[curr.categoria] || 0) + parseFloat(curr.valor || 0); return acc; }, {}); renderChart('chart-financeiro-status', 'pie', { labels: Object.keys(porStatus), datasets: [{ data: Object.values(porStatus), backgroundColor: [chartColors.warning, chartColors.success, chartColors.danger] }] }, { responsive: true, maintainAspectRatio: false, plugins: { title: { display: true, text: 'Lançamentos por Status' } } }); renderChart('chart-financeiro-categorias', 'bar', { labels: Object.keys(porCategoria), datasets: [{ label: 'Valor Gasto', data: Object.values(porCategoria), backgroundColor: chartColors.primary }] }, { responsive: true, maintainAspectRatio: false, plugins: { title: { display: true, text: 'Top Categorias de Despesa (Liquidado)' } } }); }
+        function renderCentrosCustoPanel() { populateCCDropdowns(document.getElementById('venda-cc-select')); renderCcsTable(); populateContasDropdowns(document.getElementById('venda-batch-conta-select'));}
+        function renderRelatoriosPanel() { populateCCDropdowns(document.getElementById('relatorio-cc-select'), true); populateContasDropdowns(document.getElementById('relatorio-conta-select')); }
+        function renderEntradasMercadoTable() {
+            const tbody = document.getElementById('entradas-mercado-table-body');
+            if (!tbody) return;
+            const entradas = getListData(KEYS.entradas_mercado).sort((a,b) => new Date(b.data_compra) - new Date(a.data_compra));
+            const insumos = getListData(KEYS.insumos);
+            tbody.innerHTML = '';
+            entradas.forEach(e => {
+                const insumo = insumos.find(i => i.id === e.insumoId);
+                let perdaHtml = '-';
+                if (e.status === 'Processado' && e.quantidade_liquida != null) {
+                    const perda = e.quantidade_bruta - e.quantidade_liquida;
+                    const percPerda = e.quantidade_bruta > 0 ? (perda / e.quantidade_bruta) * 100 : 0;
+                    perdaHtml = `${perda.toFixed(3)} (${percPerda.toFixed(1)}%)`;
+                }
+                const acoes = e.status !== 'Processado' 
+                    ? `<button class="btn btn-sm btn-info" data-action="processar-entrada" data-id="${e.id}">Processar</button>` 
+                    : 'Finalizado';
+                tbody.innerHTML += `
+                    <tr>
+                        <td data-label="Insumo">${insumo ? insumo.nome : 'N/A'}</td>
+                        <td data-label="Data">${formatDate(e.data_compra)}</td>
+                        <td data-label="Qtd. Bruta">${e.quantidade_bruta.toFixed(3)} ${insumo ? insumo.unidade_medida : ''}</td>
+                        <td data-label="Qtd. Líquida">${e.quantidade_liquida != null ? e.quantidade_liquida.toFixed(3) : '-'}</td>
+                        <td data-label="Perda" class="${perdaHtml !== '-' ? 'negativo' : ''}">${perdaHtml}</td>
+                        <td data-label="Status"><span class="status status-${e.status.toLowerCase().replace(/\s/g, '')}">${e.status}</span></td>
+                        <td data-label="Ações">${acoes}</td>
+                    </tr>`;
+            });
+        }
+        function renderVendasPanel() {
+            document.getElementById('btn-aplicar-filtro-vendas').addEventListener('click', displayVendasReport);
+            document.getElementById('btn-imprimir-vendas').addEventListener('click', () => {
+                const reportContent = document.getElementById('vendas-report-container').innerHTML;
+                const title = "Relatório de Vendas Detalhado";
+                abrirJanelaImpressao(title, getDocumentHeader() + reportContent);
+            });
+            displayVendasReport();
+        }
+        function displayVendasReport() {
+            const container = document.getElementById('vendas-report-container');
+            const inicio = document.getElementById('vendas-filtro-inicio').value;
+            const fim = document.getElementById('vendas-filtro-fim').value;
+            if(!container || !inicio || !fim) {
+                container.innerHTML = `<p>Selecione um período e clique em "Aplicar Filtros" para ver as vendas.</p>`;
+                return;
+            }
+
+            const dataInicio = new Date(inicio + 'T00:00:00');
+            const dataFim = new Date(fim + 'T23:59:59');
+
+            const allCcs = getListData(KEYS.ccs);
+            const allProdutos = getListData(KEYS.produtos);
+            let vendas = getListData(KEYS.vendas).filter(v => {
+                const dataVenda = new Date(v.data);
+                return dataVenda >= dataInicio && dataVenda <= dataFim;
+            });
+
+            const vendasAgrupadas = vendas.reduce((acc, v) => {
+                const ccId = v.centroCustoId || 'sem_cc';
+                (acc[ccId] = acc[ccId] || []).push(v);
+                return acc;
+            }, {});
+
+            let grandTotal = 0;
+            let reportHtml = '';
+
+            if (Object.keys(vendasAgrupadas).length === 0) {
+                container.innerHTML = `<p>Nenhuma venda encontrada para o período selecionado.</p>`;
+                return;
+            }
+
+            for (const centroId in vendasAgrupadas) {
+                const cc = allCcs.find(c => c.id === parseInt(centroId));
+                const vendasDoCC = vendasAgrupadas[centroId].sort((a,b) => new Date(a.data) - new Date(b.data));
+                let ccTotal = 0;
+                
+                reportHtml += `<div class="secao"><h3>Centro de Custo: ${cc ? escapeHtml(cc.nome) : 'Vendas sem C. Custo'}</h3>`;
+                let rows = vendasDoCC.map(v => {
+                    const produto = allProdutos.find(p => p.id === v.produtoId);
+                    ccTotal += v.valor_total;
+                    return `<tr>
+                        <td>${formatDate(v.data)}</td>
+                        <td>${produto ? escapeHtml(produto.nome) : 'Produto não encontrado'}</td>
+                        <td class="right">${v.quantidade.toFixed(2)}</td>
+                        <td class="right">${formatCurrency(v.valor_total)}</td>
+                    </tr>`
+                }).join('');
+
+                grandTotal += ccTotal;
+
+                reportHtml += `<table class="data-table">
+                        <thead><tr><th>Data</th><th>Produto</th><th class="right">Qtd</th><th class="right">Valor Total</th></tr></thead>
+                        <tbody>${rows}</tbody>
+                        <tfoot><tr class="total-row" style="background-color: #f1f1f1;"><td colspan="3"><strong>Total do C. Custo</strong></td><td class="right"><strong>${formatCurrency(ccTotal)}</strong></td></tr></tfoot>
+                    </table></div>`;
+            }
+            reportHtml += `<div class="secao total"><table><tr class="final-row"><td><strong>GRANDE TOTAL DO PERÍODO</strong></td><td class="right"><strong>${formatCurrency(grandTotal)}</strong></td></tr></table></div>`;
+            
+            container.innerHTML = reportHtml;
+        }
+
+
+        // --- AGENDA & CALENDÁRIO ---
+        function renderCalendar(year, month) {
+            const calendarGrid = document.getElementById('calendar-grid'); if (!calendarGrid) return;
+            calendarGrid.innerHTML = '';
+            const firstDay = new Date(year, month, 1);
+            const lastDay = new Date(year, month + 1, 0);
+            document.getElementById('calendar-month-year').textContent = `${firstDay.toLocaleString('pt-BR', { month: 'long' }).replace(/^\w/, c => c.toUpperCase())} de ${year}`;
+            const eventos = getListData(KEYS.eventos);
+            const financas = getListData(KEYS.financeiro);
+            const compromissos = getListData(KEYS.compromissos);
+            for (let i = 0; i < firstDay.getDay(); i++) { calendarGrid.innerHTML += `<div class="day other-month"></div>`; }
+            for (let day = 1; day <= lastDay.getDate(); day++) {
+                const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const eventosNoDia = eventos.some(e => e.dataEvento?.startsWith(dateStr));
+                const contasNoDia = financas.some(l => l.data_vencimento === dateStr && l.status === 'aberto');
+                const compromissosNoDia = compromissos.some(c => c.data === dateStr);
+                let dots = '<div class="day-dots">';
+                if(eventosNoDia) dots += '<span class="day-dot dot-event"></span>';
+                if(contasNoDia) dots += '<span class="day-dot dot-finance"></span>';
+                if(compromissosNoDia) dots += '<span class="day-dot dot-compromisso"></span>';
+                dots += '</div>';
+                calendarGrid.innerHTML += `<div class="day" data-date="${dateStr}"><span class="day-number">${day}</span>${dots}</div>`;
+            }
+        }
+
+        function showDayDetails(dateStr) {
+            const eventosDoDia = getListData(KEYS.eventos).filter(e => e.dataEvento?.startsWith(dateStr));
+            const financasDoDia = getListData(KEYS.financeiro).filter(l => l.data_vencimento === dateStr && l.status === 'aberto');
+            const compromissosDoDia = getListData(KEYS.compromissos).filter(c => c.data === dateStr);
+
+            let contentHtml = '';
+
+            if (eventosDoDia.length > 0) {
+                contentHtml += `<div class="alerta alerta-eventos"><h4>Eventos</h4><ul>${eventosDoDia.map(e => `<li>${new Date(e.dataEvento).toLocaleTimeString('pt-BR', {hour: '2-digit', minute:'2-digit'})} - ${e.tipoEvento} (${e.nomeCliente})</li>`).join('')}</ul></div>`;
+            }
+            if (financasDoDia.length > 0) {
+                 contentHtml += `<div class="alerta alerta-financeiro"><h4>Financeiro (Vencimentos)</h4><ul>${financasDoDia.map(l => `<li>${l.tipo === 'pagar' ? 'A Pagar' : 'A Receber'}: ${l.descricao} - ${formatCurrency(l.valor)}</li>`).join('')}</ul></div>`;
+            }
+            if (compromissosDoDia.length > 0) {
+                 contentHtml += `<div class="alerta alerta-compromisso"><h4>Compromissos</h4><ul>${compromissosDoDia.map(c => `<li>${c.hora} - ${c.descricao}</li>`).join('')}</ul></div>`;
+            }
+
+            if (contentHtml === '') {
+                contentHtml = '<div class="alerta alerta-nenhum"><h4>Nenhum item agendado para esta data.</h4></div>';
+            }
+
+            contentHtml += `<div class="form-actions" style="justify-content: flex-start;"><button class="btn btn-primary" data-action="novo-compromisso-dia" data-date="${dateStr}">Adicionar Novo Compromisso</button></div>`;
+
+            openModal(`Detalhes do Dia: ${formatDate(dateStr)}`, contentHtml);
+        }
+
+        document.getElementById('prev-month-btn')?.addEventListener('click', () => { currentDate.setMonth(currentDate.getMonth() - 1); renderCalendar(currentDate.getFullYear(), currentDate.getMonth()); });
+        document.getElementById('next-month-btn')?.addEventListener('click', () => { currentDate.setMonth(currentDate.getMonth() + 1); renderCalendar(currentDate.getFullYear(), currentDate.getMonth()); });
+        
+        document.getElementById('calendar-grid')?.addEventListener('click', (e) => {
+            const dayEl = e.target.closest('.day');
+            if (!dayEl || dayEl.classList.contains('other-month') || !dayEl.dataset.date) return;
+            showDayDetails(dayEl.dataset.date);
+        });
+        
+        // --- LÓGICA DO GERADOR DE DOCUMENTOS E RELATÓRIOS ---
+        function getDocumentHeader() {
+            const empresaInfo = getData(KEYS.empresa);
+            return `<header class="doc-header"> 
+                        <img src="${empresaInfo.logo || ''}" alt="Logo" class="doc-logo"> 
+                        <div> 
+                            <h2>${escapeHtml(empresaInfo.nome) || 'Sua Empresa'}</h2> 
+                            <p>${escapeHtml(empresaInfo.telefone) || ''} | ${escapeHtml(empresaInfo.email) || ''}</p> 
+                            <p>CNPJ: ${escapeHtml(empresaInfo.cnpj) || ''}</p> 
+                        </div> 
+                    </header>`;
+        }
+
+        function abrirJanelaImpressao(titulo, conteudoHtml) {
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`<html><head><title>${titulo}</title><style> body { font-family: 'Roboto', sans-serif; margin: 2cm; color: #333; } h1, h2, h3 { color: #2c3e50; } h1 { text-align: center; border-bottom: 2px solid #e83e8c; padding-bottom: 10px; margin-bottom: 40px; } .doc-header{display:flex;align-items:center;border-bottom:2px solid #2c3e50;padding-bottom:15px;margin-bottom:20px} .doc-logo{max-height:80px;max-width:150px;margin-right:20px; object-fit: contain;} .doc-header h2{margin:0;color:#2c3e50} .doc-header p{margin:2px 0;font-size:10pt;color:#34495e} .secao { margin-bottom: 25px; page-break-inside: avoid; } .secao h2, .secao h3 { border-bottom: 1px solid #eee; padding-bottom: 5px; margin-bottom: 10px; } .secao.total { margin-top: 30px; padding-top: 15px; border-top: 1px solid #ccc; font-size: 1.1em; } table { width: 100%; border-collapse: collapse; margin-top: 20px; } th, td { padding: 8px 12px; border: 1px solid #ccc; text-align: left; } thead { background-color: #f2f2f2; } tr:nth-child(even) { background-color: #f9f9f9; } .total-row, .final-row { font-weight: bold; background-color: #e9ecef !important; } .right { text-align: right; } .positivo { color: #28a745; } .negativo { color: #dc3545; } .valor { font-size: 1.5em; text-align: center; margin: 30px 0; } .corpo { font-size: 1.1em; line-height: 1.6; } .data { text-align: right; margin-top: 50px; } .validade, .assinatura, .assinaturas { text-align: center; margin-top: 50px; } .assinaturas { display: flex; justify-content: space-around; } .clausula { margin-bottom: 20px; } .clausula h3 { font-size: 1.1em; } .itens, .itens-contrato { background-color: #f8f9fa; border: 1px solid #e0e0e0; padding: 15px; border-radius: 5px; min-height: 100px; white-space: pre-wrap; } @media print { .no-print { display: none; } } </style></head><body>${conteudoHtml}</body></html>`);
+            printWindow.document.close();
+            printWindow.focus();
+        }
+        
+        document.getElementById('btn-iniciar-gerador')?.addEventListener('click', () => {
+            const chooserContent = document.getElementById('doc-chooser-form').outerHTML;
+            openModal('Escolha o Tipo de Documento', chooserContent, () => {});
+        });
+        
+        function populateDocEventosDropdown(select) { if (!select) return; select.innerHTML = '<option value="">Selecione um evento para carregar...</option>'; getListData(KEYS.eventos).forEach(e => { select.innerHTML += `<option value="${e.id}">${e.tipoEvento} - ${e.nomeCliente}</option>`; }); }
+        
+        function fillDocForm(form, evento) {
+            if(!evento) return;
+            form.querySelector('[name="cliente_nome"]').value = evento.nomeCliente || '';
+            form.querySelector('[name="cliente_doc"]').value = evento.cliente_doc || '';
+            form.querySelector('[name="cliente_end"]').value = evento.cliente_end || '';
+            form.querySelector('[name="evento_tipo"]').value = evento.tipoEvento || '';
+            form.querySelector('[name="evento_data"]').value = evento.dataEvento || '';
+            form.querySelector('[name="evento_local"]').value = evento.evento_local || '';
+            form.querySelector('[name="valor_total"]').value = evento.valorOrcamento || '';
+            form.querySelector('[name="servicos_desc"]').value = evento.observacoes || '';
+            form.querySelector('[name="forma_pgto"]').value = '50% de sinal, 50% na entrega';
+        }
+
+        function setupDocOrcamentoForm(modal) {
+            const select = modal.querySelector('.doc-form-select-evento');
+            populateDocEventosDropdown(select);
+            select.addEventListener('change', (e) => {
+                const evento = getListData(KEYS.eventos).find(ev => ev.id === parseInt(e.target.value));
+                fillDocForm(modal.querySelector('form'), evento);
+            });
+            modal.querySelector('form').addEventListener('submit', e => { e.preventDefault(); gerarDocumento('orcamento', new FormData(e.target)); });
+        }
+        function setupDocContratoForm(modal) {
+            const select = modal.querySelector('.doc-form-select-evento');
+            populateDocEventosDropdown(select);
+            select.addEventListener('change', (e) => {
+                const evento = getListData(KEYS.eventos).find(ev => ev.id === parseInt(e.target.value));
+                fillDocForm(modal.querySelector('form'), evento);
+            });
+            modal.querySelector('form').addEventListener('submit', e => { e.preventDefault(); gerarDocumento('contratoEvento', new FormData(e.target)); });
+        }
+        function setupDocReciboForm(modal) {
+            modal.querySelector('form').addEventListener('submit', e => { e.preventDefault(); gerarDocumento('recibo', new FormData(e.target)); });
+        }
+        function gerarDocumento(tipo, formData) {
+            const dados = Object.fromEntries(formData.entries());
+            const hoje = new Date(); const dataExtenso = hoje.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' }); let docHtml = ''; let titulo = '';
+            const docHeader = getDocumentHeader();
+            const empresaInfo = getData(KEYS.empresa);
+
+            switch(tipo) {
+                case 'recibo': titulo = "Recibo de Pagamento"; docHtml = `${docHeader}<h1>${titulo}</h1><p class="valor">Valor: <strong>${formatCurrency(dados.valor_recebido)}</strong></p><p class="corpo">Recebi(emos) de <strong>${escapeHtml(dados.pagador)}</strong>, a importância de ${formatCurrency(dados.valor_recebido)}, referente a ${nl2br(escapeHtml(dados.referente))}.</p><p class="data">${empresaInfo.cidade || 'Maceió'}, ${dataExtenso}.</p><div class="assinatura"><p>_________________________________________</p><p><strong>${escapeHtml(empresaInfo.nome) || 'Sua Empresa'}</strong></p></div>`; break;
+                case 'orcamento': titulo = `Orçamento - ${escapeHtml(dados.evento_tipo)}`; const dataEventoOrc = dados.evento_data ? new Date(dados.evento_data).toLocaleString('pt-BR', {dateStyle: 'full', timeStyle: 'short'}) : 'A definir'; docHtml = `${docHeader}<h1>${titulo}</h1><div class="secao"><h2>Dados do Cliente</h2><p><strong>Nome:</strong> ${escapeHtml(dados.cliente_nome)}</p><p><strong>CPF/CNPJ:</strong> ${escapeHtml(dados.cliente_doc)}</p><p><strong>Endereço:</strong> ${escapeHtml(dados.cliente_end)}</p></div><div class="secao"><h2>Detalhes do Evento</h2><p><strong>Tipo:</strong> ${escapeHtml(dados.evento_tipo)}</p><p><strong>Data e Hora:</strong> ${dataEventoOrc}</p><p><strong>Local:</strong> ${escapeHtml(dados.evento_local)}</p></div><div class="secao"><h2>Itens e Serviços Orçados</h2><div class="itens">${nl2br(escapeHtml(dados.servicos_desc))}</div></div><div class="secao total"><p><strong>Valor Total:</strong> ${formatCurrency(dados.valor_total)}</p><p><strong>Forma de Pagamento Sugerida:</strong> ${escapeHtml(dados.forma_pgto)}</p></div><p class="validade">Orçamento válido por 15 dias.</p>`; break;
+                case 'contratoEvento': titulo = "Contrato de Prestação de Serviços"; const dataEventoContrato = dados.evento_data ? new Date(dados.evento_data).toLocaleString('pt-BR', {dateStyle: 'full', timeStyle: 'short'}) : 'A definir'; docHtml = `${docHeader}<h1>${titulo}</h1><p><strong>CONTRATANTE:</strong> ${escapeHtml(dados.cliente_nome)}, portador(a) do documento ${escapeHtml(dados.cliente_doc)}, residente em ${escapeHtml(dados.cliente_end)}.</p><p><strong>CONTRATADA:</strong> ${escapeHtml(empresaInfo.nome) || 'Sua Empresa'}, CNPJ ${escapeHtml(empresaInfo.cnpj) || 'XX.XXX.XXX/XXXX-XX'}.</p><div class="clausula"><h3>CLÁUSULA 1ª - DO OBJETO</h3><p>O presente contrato tem por objeto a prestação de serviços de buffet para o evento "${escapeHtml(dados.evento_tipo)}", a ser realizado em <strong>${dataEventoContrato}</strong>, no seguinte local: ${escapeHtml(dados.evento_local)}.</p></div><div class="clausula"><h3>CLÁUSULA 2ª - DOS SERVIÇOS</h3><p>A CONTRATADA se compromete a fornecer os seguintes itens e serviços:</p><div class="itens-contrato">${nl2br(escapeHtml(dados.servicos_desc))}</div></div><div class="clausula"><h3>CLÁUSULA 3ª - DO VALOR E FORMA DE PAGAMENTO</h3><p>O valor total dos serviços é de <strong>${formatCurrency(dados.valor_total)}</strong>. O pagamento será efetuado da seguinte forma: ${escapeHtml(dados.forma_pgto)}.</p></div><p style="text-align: center; margin-top: 40px;">E, por estarem justos e contratados, assinam o presente em duas vias de igual teor.</p><p class="data">${empresaInfo.cidade || 'Maceió'}, ${dataExtenso}.</p><div class="assinaturas"><div>_________________________<br/><strong>CONTRATANTE</strong><br/>${escapeHtml(dados.cliente_nome)}</div><div>_________________________<br/><strong>CONTRATADA</strong><br/>${escapeHtml(empresaInfo.nome) || 'Sua Empresa'}</div></div>`; break;
+            }
+            abrirJanelaImpressao(titulo, docHtml);
+            closeModal();
+        }
+
+        // --- BACKUP / RESTORE / SEED ---
+        document.getElementById('btn-export-data')?.addEventListener('click', () => { try { const backupData = {}; for (const key in KEYS) { const value = localStorage.getItem(KEYS[key]); if (value) backupData[KEYS[key]] = value; } const jsonString = JSON.stringify(backupData, null, 2); const blob = new Blob([jsonString], { type: 'application/json' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `sucreepe_backup_${new Date().toISOString().slice(0, 10)}.json`; a.click(); URL.revokeObjectURL(url); } catch (error) { console.error('Erro ao exportar:', error); } });
+        const importFileInput = document.getElementById('import-file-input');
+        document.getElementById('btn-import-data')?.addEventListener('click', () => { importFileInput.click(); });
+        importFileInput?.addEventListener('change', (event) => { const file = event.target.files[0]; if (!file || !confirm('ATENÇÃO: Isso substituirá todos os dados atuais. Deseja continuar?')) { event.target.value = null; return; } const reader = new FileReader(); reader.onload = (e) => { try { const importedData = JSON.parse(e.target.result); Object.values(KEYS).forEach(key => localStorage.removeItem(key)); for (const key in importedData) { if (Object.values(KEYS).includes(key)) localStorage.setItem(key, importedData[key]); } alert('Backup importado com sucesso! O sistema será recarregado.'); location.reload(); } catch (error) { alert('Erro ao ler o arquivo de backup.'); } }; reader.readAsText(file); });
+        document.getElementById('btn-clear-data')?.addEventListener('click', () => {
+            if (confirm('ATENÇÃO! ESTA AÇÃO É IRREVERSÍVEL.\nTem certeza de que deseja apagar TODOS os dados do sistema?')) {
+                if (confirm('ÚLTIMO AVISO: Todos os cadastros, vendas e lançamentos serão perdidos permanentemente. Confirma a exclusão?')) {
+                    Object.values(KEYS).forEach(key => localStorage.removeItem(key));
+                    alert('Todos os dados foram apagados com sucesso. O sistema será recarregado.');
+                    location.reload();
+                }
+            }
+        });
+        document.getElementById('btn-seed-data')?.addEventListener('click', () => {
+             if (confirm('Deseja carregar dados de demonstração? Isso pode sobrescrever dados existentes.')) {
+                seedData();
+                alert('Dados de demonstração carregados com sucesso! O sistema será recarregado.');
+                location.reload();
+            }
+        });
+        
+        // --- LÓGICA PARA VENDA EM LOTE (CENTROS DE CUSTO) ---
+        document.getElementById('venda-cc-select')?.addEventListener('change', (e) => {
+            const ccId = parseInt(e.target.value);
+            const batchArea = document.getElementById('venda-batch-area');
+            const produtoSelect = document.getElementById('venda-produto-select');
+            currentVendasBatch = [];
+            renderVendasBatch();
+
+            if (!ccId) {
+                batchArea.style.display = 'none';
+                return;
+            }
+            
+            const estoqueCC = getListData(KEYS.estoque_cc).filter(item => item.centroCustoId === ccId && item.quantidade > 0);
+            const produtos = getListData(KEYS.produtos);
+            produtoSelect.innerHTML = '<option value="">Selecione um produto</option>';
+            estoqueCC.forEach(item => {
+                const produto = produtos.find(p => p.id === item.produtoId);
+                if(produto) {
+                    produtoSelect.innerHTML += `<option value="${produto.id}">${produto.nome} (Estoque: ${item.quantidade.toFixed(2)})</option>`;
+                }
+            });
+            batchArea.style.display = 'block';
+        });
+
+        document.getElementById('btn-add-venda-batch')?.addEventListener('click', () => {
+            const produtoId = parseInt(document.getElementById('venda-produto-select').value);
+            const quantidade = parseFloat(document.getElementById('venda-quantidade').value);
+            
+            if (!produtoId || !quantidade || quantidade <= 0) {
+                alert("Selecione um produto e informe uma quantidade válida.");
+                return;
+            }
+
+            const ccId = parseInt(document.getElementById('venda-cc-select').value);
+            const estoqueCC = getListData(KEYS.estoque_cc).find(item => item.centroCustoId === ccId && item.produtoId === produtoId);
+
+            if (!estoqueCC || estoqueCC.quantidade < quantidade) {
+                alert("Quantidade em estoque insuficiente no Centro de Custo.");
+                return;
+            }
+
+            const produto = getListData(KEYS.produtos).find(p => p.id === produtoId);
+            currentVendasBatch.push({
+                produtoId: produtoId,
+                produtoNome: produto.nome,
+                quantidade: quantidade,
+                valor_unitario: produto.preco_venda,
+                valor_total: produto.preco_venda * quantidade
+            });
+            renderVendasBatch();
+            document.getElementById('venda-quantidade').value = '';
+        });
+
+        function renderVendasBatch() {
+            const listaUl = document.getElementById('lista-vendas-batch');
+            listaUl.innerHTML = '';
+            if (currentVendasBatch.length === 0) {
+                listaUl.innerHTML = '<li id="nenhuma-venda-item">Nenhum item adicionado.</li>';
+                return;
+            }
+            currentVendasBatch.forEach((venda, index) => {
+                listaUl.innerHTML += `<li><span>${venda.quantidade}x ${venda.produtoNome}</span><span>${formatCurrency(venda.valor_total)}</span><button type="button" class="btn-danger btn-sm" data-action="remover-venda-batch" data-index="${index}">&times;</button></li>`;
+            });
+        }
+        
+        document.getElementById('btn-registrar-vendas')?.addEventListener('click', () => {
+            if (currentVendasBatch.length === 0) {
+                alert("Adicione pelo menos uma venda para registrar.");
+                return;
+            }
+            const contaId = parseInt(document.getElementById('venda-batch-conta-select').value);
+            if (!contaId) {
+                alert("Selecione uma conta de destino para o valor das vendas.");
+                return;
+            }
+
+            if (!confirm("Confirmar o registro de todas as vendas na lista? Esta ação não pode ser desfeita.")) return;
+
+            const ccId = parseInt(document.getElementById('venda-cc-select').value);
+            const cc = getListData(KEYS.ccs).find(c => c.id === ccId);
+            
+            let vendas = getListData(KEYS.vendas);
+            let financas = getListData(KEYS.financeiro);
+            let estoqueCC = getListData(KEYS.estoque_cc);
+            const dataVenda = new Date().toISOString();
+            const dataPagamento = dataVenda.split('T')[0];
+
+            currentVendasBatch.forEach((venda, index) => {
+                const timestamp = Date.now() + index;
+                vendas.push({ id: timestamp, data: dataVenda, produtoId: venda.produtoId, quantidade: venda.quantidade, valor_total: venda.valor_total, centroCustoId: ccId });
+                financas.push({ id: timestamp, tipo: 'receber', contaId: contaId, descricao: `Venda de ${venda.quantidade}x ${venda.produtoNome} no C. Custo ${cc.nome}`, valor: venda.valor_total, data_vencimento: dataPagamento, data_pagamento: dataPagamento, categoria: 'Venda de Produtos', status: 'liquidado' });
+                const estoqueIdx = estoqueCC.findIndex(item => item.centroCustoId === ccId && item.produtoId === venda.produtoId);
+                if (estoqueIdx > -1) {
+                    estoqueCC[estoqueIdx].quantidade -= venda.quantidade;
+                }
+            });
+
+            saveData(KEYS.vendas, vendas);
+            saveData(KEYS.financeiro, financas);
+            saveData(KEYS.estoque_cc, estoqueCC);
+
+            alert("Vendas registradas com sucesso!");
+            currentVendasBatch = [];
+            renderVendasBatch();
+            document.getElementById('venda-cc-select').dispatchEvent(new Event('change'));
+            renderFinanceiroPanel();
+        });
+        
+        function getEffectiveInsumoCosts() {
+            const entradasProcessadas = getListData(KEYS.entradas_mercado).filter(e => e.status === 'Processado');
+            const custosAgrupados = entradasProcessadas.reduce((acc, e) => {
+                if (!acc[e.insumoId]) {
+                    acc[e.insumoId] = { totalValor: 0, totalLiquido: 0 };
+                }
+                acc[e.insumoId].totalValor += e.valor_compra;
+                acc[e.insumoId].totalLiquido += e.quantidade_liquida;
+                return acc;
+            }, {});
+
+            const effectiveCosts = {};
+            for (const insumoId in custosAgrupados) {
+                const data = custosAgrupados[insumoId];
+                if (data.totalLiquido > 0) {
+                    effectiveCosts[insumoId] = data.totalValor / data.totalLiquido;
+                }
+            }
+            return effectiveCosts;
+        }
+
+        function calcularDRE(inicio, fim, ccIdFiltro) {
+            const dataInicio = new Date(inicio + 'T00:00:00');
+            const dataFim = new Date(fim + 'T23:59:59');
+            
+            let vendas = getListData(KEYS.vendas).filter(v => { const dataVenda = new Date(v.data); return dataVenda >= dataInicio && dataVenda <= dataFim; });
+            const financas = getListData(KEYS.financeiro).filter(l => l.status === 'liquidado' && l.data_pagamento && new Date(l.data_pagamento) >= dataInicio && new Date(l.data_pagamento) <= dataFim);
+            const produtos = getListData(KEYS.produtos);
+            const insumos = getListData(KEYS.insumos);
+            const effectiveCosts = getEffectiveInsumoCosts();
+            const overhead = getData(KEYS.empresa).overhead_percentual || 0;
+
+            if (ccIdFiltro && ccIdFiltro !== 'geral') {
+                vendas = vendas.filter(v => v.centroCustoId === parseInt(ccIdFiltro));
+            }
+
+            const receitaBruta = vendas.reduce((sum, v) => sum + v.valor_total, 0);
+            
+            const custoProdutosVendidos = vendas.reduce((totalCost, venda) => {
+                const produto = produtos.find(p => p.id === venda.produtoId);
+                if (!produto || !produto.ficha_tecnica) return totalCost;
+
+                const custoReceita = produto.ficha_tecnica.reduce((cost, item) => {
+                    const insumo = insumos.find(i => i.id === parseInt(item.insumoId));
+                    if (!insumo) return cost;
+                    const custoUnitario = effectiveCosts[insumo.id] || insumo.custo_medio || 0;
+                    return cost + (custoUnitario * (item.quantidade || 0));
+                }, 0);
+
+                const custoFinalProduto = custoReceita * (1 + (overhead/100));
+                return totalCost + (custoFinalProduto * venda.quantidade);
+            }, 0);
+            
+            const despesasOperacionais = financas.filter(l => l.tipo === 'pagar' && l.categoria !== 'Compras de Insumos').reduce((sum, l) => sum + parseFloat(l.valor), 0);
+            const lucroBruto = receitaBruta - custoProdutosVendidos;
+            const resultadoLiquido = lucroBruto - despesasOperacionais;
+
+            return { receitaBruta, custoProdutosVendidos, lucroBruto, despesasOperacionais, resultadoLiquido };
+        }
+
+        // --- LÓGICA PARA GERAÇÃO DE RELATÓRIOS ---
+        document.querySelector('#relatorios .botoes-relatorios')?.addEventListener('click', e => {
+            const reportType = e.target.dataset.report;
+            if (!reportType) return;
+            
+            const inicio = document.getElementById('relatorio-inicio').value;
+            const fim = document.getElementById('relatorio-fim').value;
+            const ccId = document.getElementById('relatorio-cc-select').value ? document.getElementById('relatorio-cc-select').value : 'geral';
+            const contaId = document.getElementById('relatorio-conta-select').value ? parseInt(document.getElementById('relatorio-conta-select').value) : null;
+            
+            if(['analiseLucratividade', 'extratoConta', 'resumoFinanceiro', 'fluxoCaixa', 'eventosPeriodo', 'vendasCC', 'perdasProcessamento'].includes(reportType) && (!inicio || !fim)) {
+                alert("Por favor, selecione a Data de Início e Fim para este relatório.");
+                return;
+            }
+            if(reportType === 'extratoConta' && !contaId) {
+                alert("Por favor, selecione uma conta para gerar o extrato.");
+                return;
+            }
+
+            const docHeader = getDocumentHeader();
+            let reportHtml = '';
+            let reportTitle = '';
+            const dataInicio = new Date(inicio + 'T00:00:00');
+            const dataFim = new Date(fim + 'T23:59:59');
+
+            switch(reportType) {
+                case 'analiseLucratividade': {
+                    reportTitle = "Análise de Lucratividade";
+                    const { receitaBruta, custoProdutosVendidos, lucroBruto, despesasOperacionais, resultadoLiquido } = calcularDRE(inicio, fim, ccId);
+                    const cc = ccId !== 'geral' ? getListData(KEYS.ccs).find(c => c.id === parseInt(ccId)) : null;
+
+                    reportHtml = `
+                        ${docHeader}<h1>${reportTitle}</h1>
+                        <p>Período: ${formatDate(inicio)} a ${formatDate(fim)}</p>
+                        ${cc ? `<p>Centro de Custo: <strong>${escapeHtml(cc.nome)}</strong></p>` : ''}
+                        <div class="secao">
+                            <h3>Resumo do Resultado</h3>
+                            <table>
+                                <tr><td>(+) Receita Operacional Bruta</td><td class="right">${formatCurrency(receitaBruta)}</td></tr>
+                                <tr><td>(-) Custo do Produto Vendido (CPV)</td><td class="right">-${formatCurrency(custoProdutosVendidos)}</td></tr>
+                                <tr class="total-row"><td>(=) Lucro Bruto</td><td class="right">${formatCurrency(lucroBruto)}</td></tr>
+                                <tr><td>(-) Despesas Operacionais</td><td class="right">-${formatCurrency(despesasOperacionais)}</td></tr>
+                                <tr class="final-row"><td>(=) Resultado Líquido</td><td class="right ${resultadoLiquido >= 0 ? 'positivo' : 'negativo'}"><strong>${formatCurrency(resultadoLiquido)}</strong></td></tr>
+                            </table>
+                        </div>`;
+
+                    if (resultadoLiquido < 0) {
+                        const despesasTotais = custoProdutosVendidos + despesasOperacionais;
+                        reportHtml += `
+                            <div class="secao">
+                                <h3>Diagnóstico</h3>
+                                <p style="font-weight: bold; color: ${chartColors.danger};">Atenção! O negócio não se pagou.</p>
+                                <p>Para o período analisado, seu negócio apresentou um prejuízo de <strong>${formatCurrency(resultadoLiquido)}</strong>.</p>
+                                <p>Suas despesas totais (Custos + Despesas) de ${formatCurrency(despesasTotais)} superaram sua receita de ${formatCurrency(receitaBruta)}.</p>
+                            </div>
+                             <div class="secao">
+                                <h3>Recomendações</h3>
+                                <ul style="list-style-position: inside; padding: 0;">
+                                    <li>É crucial uma revisão estratégica. Analise seus preços de venda para garantir que a margem sobre os produtos (Lucro Bruto) seja saudável.</li>
+                                    <li>Revise todas as despesas operacionais em busca de oportunidades de redução de custos.</li>
+                                    <li>Aumentar o volume de vendas também é uma alternativa para diluir os custos fixos.</li>
+                                </ul>
+                            </div>
+                        `;
+                    }
+                    break;
+                }
+                case 'resumoFinanceiro': {
+                    reportTitle = "Resumo Financeiro";
+                    const financas = getListData(KEYS.financeiro).filter(l => { const dataPgto = new Date(l.data_pagamento); return l.status === 'liquidado' && l.data_pagamento && dataPgto >= dataInicio && dataPgto <= dataFim; });
+                    const totalReceitas = financas.filter(l => l.tipo === 'receber').reduce((sum, l) => sum + l.valor, 0);
+                    const totalDespesas = financas.filter(l => l.tipo === 'pagar').reduce((sum, l) => sum + l.valor, 0);
+                    const resultado = totalReceitas - totalDespesas;
+                    reportHtml = `${docHeader}<h1>${reportTitle}</h1><p>Período: ${formatDate(inicio)} a ${formatDate(fim)}</p><div class="secao"><h2>Resultados</h2><table><tr><td>(+) Total de Receitas Liquidadas</td><td class="right">${formatCurrency(totalReceitas)}</td></tr><tr><td>(-) Total de Despesas Liquidadas</td><td class="right">${formatCurrency(totalDespesas)}</td></tr><tr class="total-row"><td>(=) Resultado do Período</td><td class="right ${resultado >= 0 ? 'positivo' : 'negativo'}">${formatCurrency(resultado)}</td></tr></table></div>`;
+                    break;
+                }
+                case 'extratoConta': {
+                    reportTitle = "Extrato por Conta";
+                    const conta = getListData(KEYS.contas).find(c => c.id === contaId);
+                    const financas = getListData(KEYS.financeiro).filter(l => { const dataPgto = new Date(l.data_pagamento); return l.status === 'liquidado' && l.contaId === contaId && l.data_pagamento && dataPgto >= dataInicio && dataPgto <= dataFim; }).sort((a,b) => new Date(a.data_pagamento) - new Date(b.data_pagamento));
+                    let rows = financas.map(l => `<tr><td>${formatDate(l.data_pagamento)}</td><td>${escapeHtml(l.descricao)}</td><td class="right ${l.tipo === 'receber' ? 'positivo' : 'negativo'}">${formatCurrency(l.tipo === 'receber' ? l.valor : -l.valor)}</td></tr>`).join('');
+                     reportHtml = `${docHeader}<h1>${reportTitle}</h1><p>Período: ${formatDate(inicio)} a ${formatDate(fim)}</p><p>Conta: <strong>${escapeHtml(conta.nome)}</strong></p><div class="secao"><table><thead><tr><th>Data</th><th>Descrição</th><th class="right">Valor</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+                    break;
+                }
+                case 'fluxoCaixa': {
+                    reportTitle = "Relatório de Fluxo de Caixa";
+                    const financas = getListData(KEYS.financeiro);
+                    const contas = getListData(KEYS.contas);
+                    let saldoAbertura = contas.reduce((sum, conta) => sum + (conta.saldoInicial || 0), 0);
+                    const transacoesAnteriores = financas.filter(l => {
+                        const dataPgto = new Date(l.data_pagamento + "T03:00:00");
+                        return l.status === 'liquidado' && l.data_pagamento && dataPgto < dataInicio;
+                    });
+                    transacoesAnteriores.forEach(l => { saldoAbertura += (l.tipo === 'receber' ? l.valor : -l.valor); });
+
+                    const transacoesPeriodo = financas.filter(l => {
+                        const dataPgto = new Date(l.data_pagamento + "T03:00:00");
+                        return l.status === 'liquidado' && l.data_pagamento && dataPgto >= dataInicio && dataPgto <= dataFim;
+                    }).sort((a, b) => new Date(a.data_pagamento) - new Date(b.data_pagamento));
+
+                    let saldoCorrente = saldoAbertura;
+                    let totalEntradas = 0;
+                    let totalSaidas = 0;
+                    let rows = ``;
+                    transacoesPeriodo.forEach(l => {
+                        const valor = l.valor;
+                        const entrada = l.tipo === 'receber' ? valor : 0;
+                        const saida = l.tipo === 'pagar' ? valor : 0;
+                        saldoCorrente += (entrada - saida);
+                        totalEntradas += entrada;
+                        totalSaidas += saida;
+                        rows += `<tr>
+                            <td>${formatDate(l.data_pagamento)}</td>
+                            <td>${escapeHtml(l.descricao)}</td>
+                            <td class="right positivo">${entrada > 0 ? formatCurrency(entrada) : ''}</td>
+                            <td class="right negativo">${saida > 0 ? formatCurrency(saida) : ''}</td>
+                            <td class="right"><strong>${formatCurrency(saldoCorrente)}</strong></td>
+                        </tr>`;
+                    });
+
+                    reportHtml = `
+                        ${docHeader}<h1>${reportTitle}</h1>
+                        <p>Período: ${formatDate(inicio)} a ${formatDate(fim)}</p>
+                        <div class="secao">
+                            <table>
+                                <tr><td><strong>Saldo de Abertura</strong></td><td class="right"><strong>${formatCurrency(saldoAbertura)}</strong></td></tr>
+                                <tr><td>(+) Total de Entradas no Período</td><td class="right positivo">${formatCurrency(totalEntradas)}</td></tr>
+                                <tr><td>(-) Total de Saídas no Período</td><td class="right negativo">${formatCurrency(totalSaidas)}</td></tr>
+                                <tr class="total-row"><td><strong>(=) Saldo Final</strong></td><td class="right"><strong>${formatCurrency(saldoCorrente)}</strong></td></tr>
+                            </table>
+                        </div>
+                        <div class="secao">
+                            <h2>Movimentações no Período</h2>
+                            <table>
+                                <thead><tr><th>Data</th><th>Descrição</th><th class="right">Entradas</th><th class="right">Saídas</th><th class="right">Saldo</th></tr></thead>
+                                <tbody>
+                                    <tr><td>${formatDate(inicio)}</td><td>SALDO ANTERIOR</td><td></td><td></td><td class="right">${formatCurrency(saldoAbertura)}</td></tr>
+                                    ${rows}
+                                </tbody>
+                            </table>
+                        </div>`;
+                    break;
+                }
+                case 'eventosPeriodo': {
+                    reportTitle = "Relatório de Eventos por Período";
+                    const eventos = getListData(KEYS.eventos).filter(e => {
+                        const dataEvento = new Date(e.dataEvento);
+                        return dataEvento >= dataInicio && dataEvento <= dataFim;
+                    }).sort((a,b) => new Date(a.dataEvento) - new Date(b.dataEvento));
+
+                    let rows = eventos.map(e => `<tr>
+                        <td>${new Date(e.dataEvento).toLocaleString('pt-BR')}</td>
+                        <td>${escapeHtml(e.tipoEvento)}</td>
+                        <td>${escapeHtml(e.nomeCliente)}</td>
+                        <td><span class="status status-${e.status.toLowerCase()}">${e.status}</span></td>
+                        <td class="right">${formatCurrency(e.valorOrcamento)}</td>
+                    </tr>`).join('');
+                    
+                    const totalValor = eventos.reduce((sum, e) => sum + e.valorOrcamento, 0);
+
+                    reportHtml = `
+                        ${docHeader}<h1>${reportTitle}</h1>
+                        <p>Período: ${formatDate(inicio)} a ${formatDate(fim)}</p>
+                        <div class="secao">
+                            <table>
+                                <thead><tr><th>Data</th><th>Evento</th><th>Cliente</th><th>Status</th><th class="right">Valor</th></tr></thead>
+                                <tbody>${rows}</tbody>
+                                <tfoot><tr class="total-row"><td colspan="4"><strong>Total</strong></td><td class="right"><strong>${formatCurrency(totalValor)}</strong></td></tr></tfoot>
+                            </table>
+                        </div>`;
+                    break;
+                }
+                case 'vendasCC': {
+                    reportTitle = "Relatório de Vendas por Centro de Custo";
+                    const allCcs = getListData(KEYS.ccs);
+                    const allProdutos = getListData(KEYS.produtos);
+                    let vendas = getListData(KEYS.vendas).filter(v => {
+                        const dataVenda = new Date(v.data);
+                        return dataVenda >= dataInicio && dataVenda <= dataFim;
+                    });
+
+                    if (ccId && ccId !== 'geral') {
+                        vendas = vendas.filter(v => v.centroCustoId === parseInt(ccId));
+                    }
+
+                    const vendasAgrupadas = vendas.reduce((acc, v) => {
+                        (acc[v.centroCustoId] = acc[v.centroCustoId] || []).push(v);
+                        return acc;
+                    }, {});
+
+                    let grandTotal = 0;
+                    reportHtml = `${docHeader}<h1>${reportTitle}</h1><p>Período: ${formatDate(inicio)} a ${formatDate(fim)}</p>`;
+
+                    for (const centroId in vendasAgrupadas) {
+                        const cc = allCcs.find(c => c.id === parseInt(centroId));
+                        const vendasDoCC = vendasAgrupadas[centroId];
+                        let ccTotal = 0;
+                        
+                        reportHtml += `<div class="secao"><h2>Centro de Custo: ${cc ? escapeHtml(cc.nome) : 'Não identificado'}</h2>`;
+                        let rows = vendasDoCC.map(v => {
+                            const produto = allProdutos.find(p => p.id === v.produtoId);
+                            ccTotal += v.valor_total;
+                            return `<tr>
+                                <td>${formatDate(v.data)}</td>
+                                <td>${produto ? escapeHtml(produto.nome) : 'Produto não encontrado'}</td>
+                                <td class="right">${v.quantidade.toFixed(2)}</td>
+                                <td class="right">${formatCurrency(v.valor_total)}</td>
+                            </tr>`
+                        }).join('');
+
+                        grandTotal += ccTotal;
+
+                        reportHtml += `<table>
+                                <thead><tr><th>Data</th><th>Produto</th><th class="right">Qtd</th><th class="right">Valor Total</th></tr></thead>
+                                <tbody>${rows}</tbody>
+                                <tfoot><tr class="total-row"><td colspan="3"><strong>Total do C. Custo</strong></td><td class="right"><strong>${formatCurrency(ccTotal)}</strong></td></tr></tfoot>
+                            </table></div>`;
+                    }
+                    reportHtml += `<div class="secao total"><table><tr class="final-row"><td><strong>GRANDE TOTAL DO PERÍODO</strong></td><td class="right"><strong>${formatCurrency(grandTotal)}</strong></td></tr></table></div>`;
+                    break;
+                }
+                case 'perdasProcessamento': {
+                    reportTitle = "Relatório de Perdas por Processamento";
+                    const entradas = getListData(KEYS.entradas_mercado).filter(e => {
+                        const dataCompra = new Date(e.data_compra + 'T03:00:00');
+                        return e.status === 'Processado' && dataCompra >= dataInicio && dataCompra <= dataFim;
+                    });
+                    const insumos = getListData(KEYS.insumos);
+
+                    const perdasAgrupadas = entradas.reduce((acc, e) => {
+                        if (!acc[e.insumoId]) {
+                            acc[e.insumoId] = { totalBruto: 0, totalLiquido: 0 };
+                        }
+                        acc[e.insumoId].totalBruto += e.quantidade_bruta;
+                        acc[e.insumoId].totalLiquido += e.quantidade_liquida;
+                        return acc;
+                    }, {});
+
+                    let rows = Object.keys(perdasAgrupadas).map(insumoId => {
+                        const data = perdasAgrupadas[insumoId];
+                        const insumo = insumos.find(i => i.id === parseInt(insumoId));
+                        const totalPerda = data.totalBruto - data.totalLiquido;
+                        const percPerda = data.totalBruto > 0 ? (totalPerda / data.totalBruto) * 100 : 0;
+                        return `<tr>
+                            <td>${insumo ? escapeHtml(insumo.nome) : 'N/A'}</td>
+                            <td class="right">${data.totalBruto.toFixed(3)} ${insumo.unidade_medida}</td>
+                            <td class="right">${data.totalLiquido.toFixed(3)} ${insumo.unidade_medida}</td>
+                            <td class="right negativo">${totalPerda.toFixed(3)} ${insumo.unidade_medida}</td>
+                            <td class="right negativo"><strong>${percPerda.toFixed(2)}%</strong></td>
+                        </tr>`;
+                    }).join('');
+
+                    reportHtml = `
+                        ${docHeader}<h1>${reportTitle}</h1>
+                        <p>Período de Compra: ${formatDate(inicio)} a ${formatDate(fim)}</p>
+                        <div class="secao">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Insumo</th>
+                                        <th class="right">Total Bruto</th>
+                                        <th class="right">Total Líquido</th>
+                                        <th class="right">Perda Total</th>
+                                        <th class="right">Perda Média (%)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>${rows}</tbody>
+                            </table>
+                        </div>`;
+                    break;
+                }
+                case 'estoqueProdutos': {
+                     reportTitle = "Relatório de Estoque de Produtos";
+                     const produtos = getListData(KEYS.produtos); const insumos = getListData(KEYS.insumos);
+                     let rows = produtos.map(p => { const custo = p.ficha_tecnica.reduce((t, item) => { const i = insumos.find(x => x.id === parseInt(item.insumoId)); return t + (i ? (parseFloat(i.custo_medio) || 0) * (item.quantidade || 0) : 0); }, 0); return `<tr><td>${p.id}</td><td>${escapeHtml(p.nome)}</td><td class="right">${(p.estoque_central || 0).toFixed(2)} ${p.unidade_venda}</td><td class="right">${formatCurrency(custo)}</td><td class="right">${formatCurrency(p.preco_venda)}</td></tr>` }).join('');
+                     reportHtml = `${docHeader}<h1>${reportTitle}</h1><p>Gerado em: ${new Date().toLocaleDateString('pt-BR')}</p><div class="secao"><table><thead><tr><th>ID</th><th>Produto</th><th class="right">Estoque Central</th><th class="right">Custo Unit.</th><th class="right">Preço Venda</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+                    break;
+                }
+                 case 'estoqueInsumos': {
+                     reportTitle = "Relatório de Estoque de Insumos";
+                     const insumos = getListData(KEYS.insumos);
+                     let rows = insumos.map(i => `<tr><td>${i.id}</td><td>${escapeHtml(i.nome)}</td><td class="right">${parseFloat(i.estoque_atual).toFixed(3)} ${i.unidade_medida}</td><td class="right">${parseFloat(i.estoque_minimo).toFixed(3)} ${i.unidade_medida}</td><td class="right">${formatCurrency(i.custo_medio)}</td></tr>`).join('');
+                     reportHtml = `${docHeader}<h1>${reportTitle}</h1><p>Gerado em: ${new Date().toLocaleDateString('pt-BR')}</p><div class="secao"><table><thead><tr><th>ID</th><th>Insumo</th><th class="right">Estoque Atual</th><th class="right">Estoque Mínimo</th><th class="right">Custo Médio</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+                    break;
+                }
+                default:
+                    alert(`O relatório "${reportType}" ainda não foi implementado.`);
+                    return;
+            }
+            abrirJanelaImpressao(reportTitle, reportHtml);
+        });
+
+        // --- INICIALIZAÇÃO E GERENCIADOR DE EVENTOS PRINCIPAL ---
+        document.addEventListener('click', (e) => {
+            const modalTrigger = e.target.closest('[data-modal-trigger]');
+            const actionTrigger = e.target.closest('button[data-action]');
+
+            if (modalTrigger) {
+                e.preventDefault();
+                const formId = modalTrigger.dataset.modalTrigger;
+                const config = formTriggers[formId];
+                if (config) {
+                    const formTemplate = document.getElementById(formId)?.outerHTML;
+                    if (formTemplate) {
+                        const title = modalTrigger.dataset.formTitle || config.title;
+                        openModal(title, formTemplate, (modal) => config.setup(modal));
+                    } else {
+                        console.error(`Template de formulário não encontrado para o ID: ${formId}`);
+                    }
+                }
+                return;
+            }
+
+            if (actionTrigger) {
+                if (actionTrigger.type !== 'submit') e.preventDefault();
+                
+                const { action, id, index, date } = actionTrigger.dataset;
+                const idNum = parseInt(id);
+
+                const actions = {
+                    'novo-compromisso-dia': () => {
+                        const targetDate = date || new Date().toISOString().split('T')[0];
+                        closeModal();
+                        const title = `Novo Compromisso para ${formatDate(targetDate)}`;
+                        const formTemplate = document.getElementById('agenda-compromisso-form')?.outerHTML;
+                        openModal(title, formTemplate, (modal) => setupAgendaCompromissoForm(modal, targetDate));
+                    },
+                    'excluir-insumo': () => { if (confirm('Excluir este insumo?')) { saveData(KEYS.insumos, getListData(KEYS.insumos).filter(i => i.id !== idNum)); renderInsumosTable(); } },
+                    'excluir-produto': () => { if (confirm('Excluir este produto?')) { saveData(KEYS.produtos, getListData(KEYS.produtos).filter(p => p.id !== idNum)); renderProdutosTable(); } },
+                    'excluir-cc': () => { if (confirm('Excluir este Centro de Custo?')) { saveData(KEYS.ccs, getListData(KEYS.ccs).filter(p => p.id !== idNum)); renderCcsTable(); } },
+                    'excluir-evento': () => { if (confirm('Excluir este evento?')) { saveData(KEYS.eventos, getListData(KEYS.eventos).filter(ev => ev.id !== idNum)); renderEventosTable(); } },
+                    'excluir-fin': () => { if (confirm('Excluir este lançamento?')) { saveData(KEYS.financeiro, getListData(KEYS.financeiro).filter(f => f.id !== idNum)); renderFinanceiroPanel(); } },
+                    'excluir-conta': () => { if (confirm('Excluir esta conta e todos os lançamentos associados a ela? ESTA AÇÃO NÃO PODE SER DESFEITA.')) { const financas = getListData(KEYS.financeiro).filter(f => f.contaId !== idNum); saveData(KEYS.financeiro, financas); const contas = getListData(KEYS.contas).filter(c => c.id !== idNum); saveData(KEYS.contas, contas); renderFinanceiroPanel(); } },
+                    'liquidar': () => { 
+                        const l = getListData(KEYS.financeiro); 
+                        const idx = l.findIndex(x => x.id === idNum); 
+                        if (idx > -1) {
+                            if(!l[idx].contaId) {
+                                alert("Para liquidar, é necessário associar o lançamento a uma conta bancária. Edite o lançamento para adicionar a conta.");
+                                return;
+                            }
+                            l[idx].status = 'liquidado'; 
+                            l[idx].data_pagamento = new Date().toISOString().split('T')[0]; 
+                        } 
+                        saveData(KEYS.financeiro, l); 
+                        renderFinanceiroPanel(); 
+                    },
+                    'editar-lancamento': () => {
+                        const lancamento = getListData(KEYS.financeiro).find(f => f.id === idNum);
+                        if (lancamento) {
+                            const formTemplate = document.getElementById('lancamento-form')?.outerHTML;
+                            openModal('Editar Lançamento', formTemplate, (modal) => {
+                                const form = modal.querySelector('form');
+                                form.querySelector('#lancamento-id').value = lancamento.id;
+                                form.querySelector('#lancamento-tipo').value = lancamento.tipo;
+                                form.querySelector('#lancamento-conta').value = lancamento.contaId || '';
+                                form.querySelector('#lancamento-desc').value = lancamento.descricao;
+                                form.querySelector('#lancamento-valor').value = lancamento.valor;
+                                form.querySelector('#lancamento-vencimento').value = lancamento.data_vencimento;
+                                form.querySelector('#lancamento-categoria').value = lancamento.categoria || '';
+                                setupLancamentoForm(modal);
+                            });
+                        }
+                    },
+                    'editar-conta': () => {
+                        const conta = getListData(KEYS.contas).find(c => c.id === idNum);
+                        if (conta) {
+                            const formTemplate = document.getElementById('conta-edit-form').outerHTML;
+                            openModal('Editar Conta', formTemplate, modal => {
+                                const form = modal.querySelector('form');
+                                form.querySelector('#conta-id').value = conta.id;
+                                form.querySelector('#conta-nome-edit').value = conta.nome;
+                                form.querySelector('#conta-saldo-inicial-edit').value = conta.saldoInicial;
+                                setupContaEditForm(modal);
+                            });
+                        }
+                    },
+                    'extrato-conta': () => {
+                        const conta = getListData(KEYS.contas).find(c => c.id === idNum);
+                        if (!conta) return;
+
+                        const hoje = new Date();
+                        const primeiroDiaMes = new Date(hoje.getFullYear(), hoje.getMonth(), 1);
+                        const ultimoDiaMes = new Date(hoje.getFullYear(), hoje.getMonth() + 1, 0);
+
+                        const financas = getListData(KEYS.financeiro);
+                        const saldoAtual = calcularSaldoAtual(idNum);
+
+                        const transacoesMes = financas.filter(l => l.contaId === idNum && l.status === 'liquidado' && new Date(l.data_pagamento + 'T03:00:00') >= primeiroDiaMes && new Date(l.data_pagamento + 'T03:00:00') <= ultimoDiaMes).sort((a,b) => new Date(a.data_pagamento) - new Date(b.data_pagamento));
+                        const transacoesFuturas = financas.filter(l => l.status === 'aberto' && new Date(l.data_vencimento + 'T03:00:00') > hoje && new Date(l.data_vencimento + 'T03:00:00') <= ultimoDiaMes);
+
+                        const totalFuturoReceber = transacoesFuturas.filter(l=>l.tipo === 'receber').reduce((sum, l) => sum + l.valor, 0);
+                        const totalFuturoPagar = transacoesFuturas.filter(l=>l.tipo === 'pagar').reduce((sum, l) => sum + l.valor, 0);
+                        const saldoPrevistoFimMes = saldoAtual + totalFuturoReceber - totalFuturoPagar;
+
+                        let realizadosHtml = transacoesMes.map(l => `<tr><td>${formatDate(l.data_pagamento)}</td><td>${escapeHtml(l.descricao)}</td><td class="${l.tipo === 'receber' ? 'extrato-valor-entrada' : 'extrato-valor-saida'}">${formatCurrency(l.valor)}</td></tr>`).join('');
+                        if (!realizadosHtml) realizadosHtml = '<tr><td colspan="3" class="extrato-nenhum-item">Nenhuma transação liquidada este mês.</td></tr>';
+                        
+                        let futurosHtml = transacoesFuturas.map(l => `<tr><td>${formatDate(l.data_vencimento)}</td><td>${escapeHtml(l.descricao)}</td><td class="${l.tipo === 'receber' ? 'extrato-valor-entrada' : 'extrato-valor-saida'}">${formatCurrency(l.valor)}</td></tr>`).join('');
+                        if (!futurosHtml) futurosHtml = '<tr><td colspan="3" class="extrato-nenhum-item">Nenhum lançamento futuro este mês.</td></tr>';
+
+                        const extratoHtml = `
+                            <div class="extrato-header">
+                                <p>Saldo Atual</p>
+                                <p class="extrato-saldo ${saldoAtual >= 0 ? 'positivo' : 'negativo'}">${formatCurrency(saldoAtual)}</p>
+                                <p class="extrato-previsao">Previsão para o Fim do Mês: ${formatCurrency(saldoPrevistoFimMes)}</p>
+                            </div>
+                            <div class="extrato-section">
+                                <h4>Lançamentos Realizados (Este Mês)</h4>
+                                <table class="extrato-table">
+                                    <tbody>${realizadosHtml}</tbody>
+                                </table>
+                            </div>
+                             <div class="extrato-section">
+                                <h4>Lançamentos Futuros (Este Mês)</h4>
+                                <table class="extrato-table">
+                                    <tbody>${futurosHtml}</tbody>
+                                </table>
+                            </div>
+                        `;
+                        openModal(`Extrato da Conta: ${conta.nome}`, extratoHtml);
+                    },
+                    'editar-evento': () => { 
+                        const evento = getListData(KEYS.eventos).find(e => e.id === idNum); 
+                        if (evento) { 
+                            const formTemplate = document.getElementById('evento-form')?.outerHTML; 
+                            openModal('Editando Evento', formTemplate, (modal) => {
+                                const form = modal.querySelector('form');
+                                if (form) {
+                                    form.querySelector('#evento-id').value = evento.id;
+                                    form.querySelector('#evento-cliente-nome').value = evento.nomeCliente;
+                                    form.querySelector('#evento-cliente-telefone').value = evento.telefoneCliente;
+                                    form.querySelector('#evento-cliente-email').value = evento.emailCliente;
+                                    form.querySelector('#evento-tipo').value = evento.tipoEvento;
+                                    form.querySelector('#evento-data').value = evento.dataEvento;
+                                    form.querySelector('#evento-convidados').value = evento.numConvidados;
+                                    form.querySelector('#evento-status').value = evento.status;
+                                    form.querySelector('#evento-valor').value = evento.valorOrcamento;
+                                    form.querySelector('#evento-obs').value = evento.observacoes;
+                                    setupEventoForm(modal);
+                                }
+                            }); 
+                        } 
+                    },
+                    'processar-entrada': () => {
+                        const entrada = getListData(KEYS.entradas_mercado).find(e => e.id === idNum);
+                        if (entrada) {
+                            const formTemplate = document.getElementById('processar-entrada-form')?.outerHTML;
+                            openModal('Processar Entrada de Insumo', formTemplate, (modal) => {
+                                const form = modal.querySelector('form');
+                                const insumo = getListData(KEYS.insumos).find(i => i.id === entrada.insumoId);
+                                if (form && insumo) {
+                                    form.querySelector('#processar-entrada-id').value = entrada.id;
+                                    form.querySelector('#processar-insumo-nome').textContent = `${insumo.nome} (${insumo.unidade_medida})`;
+                                    form.querySelector('#processar-qtd-bruta').textContent = entrada.quantidade_bruta.toFixed(3);
+                                    setupProcessarEntradaForm(modal);
+                                }
+                            });
+                        }
+                    },
+                    'iniciar': () => { const ops = getListData(KEYS.ops); const idx = ops.findIndex(op => op.id === idNum); if(idx > -1) ops[idx].status = 'Em Produção'; saveData(KEYS.ops, ops); renderOpsTable(); },
+                    'finalizar': () => {
+                        if (!confirm("Finalizar esta Ordem de Produção? A baixa de insumos será realizada.")) return;
+                        const ops = getListData(KEYS.ops); const ordem = ops.find(op => op.id === idNum); if(!ordem) return;
+                        let produtos = getListData(KEYS.produtos); const pIdx = produtos.findIndex(p => p.id === ordem.produtoId); if (pIdx === -1) return;
+                        const produto = produtos[pIdx];
+                        let insumos = getListData(KEYS.insumos); let ok = true;
+                        produto.ficha_tecnica.forEach(item => { const iIdx = insumos.findIndex(i => i.id === parseInt(item.insumoId)); const nec = item.quantidade * ordem.quantidade_produzir; if (iIdx === -1 || parseFloat(insumos[iIdx].estoque_atual) < nec) ok = false; });
+                        if (!ok) { alert('Estoque de insumos insuficiente!'); return; }
+                        produto.ficha_tecnica.forEach(item => { const iIdx = insumos.findIndex(i => i.id === parseInt(item.insumoId)); insumos[iIdx].estoque_atual = parseFloat(insumos[iIdx].estoque_atual) - (item.quantidade * ordem.quantidade_produzir); });
+                        saveData(KEYS.insumos, insumos);
+                        produtos[pIdx].estoque_central = (produtos[pIdx].estoque_central || 0) + ordem.quantidade_produzir;
+                        saveData(KEYS.produtos, produtos);
+                        ordem.status = 'Finalizada';
+                        saveData(KEYS.ops, ops);
+                        renderOpsTable(); renderProdutosTable(); renderInsumosTable(); renderDashboard();
+                    },
+                    'remover-item-ficha': () => { currentFichaTecnica.splice(parseInt(index), 1); renderCurrentFicha(document.querySelector('.modal-content')); },
+                    'remover-venda-batch': () => { currentVendasBatch.splice(parseInt(index), 1); renderVendasBatch(); }
+                };
+                
+                if (actions[action]) {
+                    actions[action]();
+                }
+            }
+        });
+
+        function seedData() {
+            const demoInsumos = [
+                { id: 1, nome: 'Farinha de Trigo', unidade_medida: 'Kg', estoque_atual: 10, estoque_minimo: 2, custo_medio: 4.50 },
+                { id: 2, nome: 'Chocolate em Pó 50%', unidade_medida: 'Kg', estoque_atual: 5, estoque_minimo: 1, custo_medio: 35.00 },
+                { id: 3, nome: 'Ovo', unidade_medida: 'Un', estoque_atual: 60, estoque_minimo: 24, custo_medio: 0.80 },
+                { id: 4, nome: 'Leite Condensado', unidade_medida: 'Lata', estoque_atual: 20, estoque_minimo: 5, custo_medio: 6.00 }
+            ];
+            const demoProdutos = [{
+                id: 101, nome: 'Bolo de Chocolate (Fatia)', preco_venda: 12.00, unidade_venda: 'Fatia',
+                ficha_tecnica: [ { insumoId: 1, quantidade: 0.1 }, { insumoId: 2, quantidade: 0.05 }, { insumoId: 3, quantidade: 1 } ],
+                estoque_central: 0
+            }];
+            const demoContas = [{ id: 201, nome: 'Conta Corrente Principal', saldoInicial: 1500 }];
+            const demoFinanceiro = [
+                { id: 301, tipo: 'pagar', contaId: 201, descricao: 'Aluguel do Mês', valor: 1200, data_vencimento: '2025-07-10', data_pagamento: '2025-07-05', categoria: 'Despesas Fixas', status: 'liquidado' },
+                { id: 302, tipo: 'receber', contaId: null, descricao: 'Sinal Evento Casamento', valor: 2500, data_vencimento: '2025-07-20', data_pagamento: null, categoria: 'Venda de Eventos', status: 'aberto' }
+            ];
+             const demoEmpresa = {
+                nome: 'Sua Confeitaria Fantástica',
+                cnpj: '12.345.678/0001-99',
+                telefone: '(82) 99999-8888',
+                email: 'contato@suaconfeitaria.com',
+                overhead_percentual: 20
+            };
+            Object.values(KEYS).forEach(key => localStorage.removeItem(key));
+            saveData(KEYS.insumos, demoInsumos);
+            saveData(KEYS.produtos, demoProdutos);
+            saveData(KEYS.contas, demoContas);
+            saveData(KEYS.financeiro, demoFinanceiro);
+            saveData(KEYS.empresa, demoEmpresa);
+        }
+
+        function initialize() {
+            switchPanel('dashboard');
+        }
+
+        initialize();
+    });
+    </script>
+</body>
+</html>
